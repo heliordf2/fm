@@ -18,6 +18,7 @@ import { categories } from './data/radios'
 import { sortRadios } from './utils/sortRadios'
 import { getEditorialProfile } from './data/editorialProfiles.js'
 import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioByPath, searchRadios } from './data/radioRepository'
+import { isCityEditorialReady } from './data/cityEditorial.js'
 import './styles/shared.css'
 import './App.css'
 
@@ -123,6 +124,7 @@ function App() {
   const hasNext = currentIndex >= 0 && currentIndex < filteredRadios.length - 1
   const catalogRadios = getAllRadios().filter((radio) => radio.isAvailable !== false)
   const indexableCities = getIndexableCitiesWithState()
+    .filter((city) => isCityEditorialReady(city.stateSlug, city.slug))
   const indexableStates = getIndexableStates()
   const featuredRadios = getFeaturedRadios()
 
@@ -159,7 +161,8 @@ function App() {
     else url.searchParams.delete('q')
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
     const robots = document.head.querySelector('meta[name="robots"]')
-    if (robots) robots.content = search.trim() ? 'noindex,follow' : 'index,follow'
+    const hasRadioSelection = new URLSearchParams(window.location.search).has('radio')
+    if (robots) robots.content = search.trim() || hasRadioSelection ? 'noindex,follow' : 'index,follow'
   }, [search])
 
   useEffect(() => {
@@ -211,7 +214,7 @@ function App() {
         )}
         <SortBar value={sortBy} onChange={setSortBy} />
 
-        <AdUnit slot={AD_SLOTS.top} format="horizontal" className="ad-unit--top" />
+        {!currentRadio && <AdUnit slot={AD_SLOTS.top} format="horizontal" className="ad-unit--top" />}
 
         <div className="app__stats">
           <span>
@@ -253,11 +256,11 @@ function App() {
           <h2>{requestedRadio.name}</h2>
           <p>{[requestedRadio.frequency, requestedRadio.city, requestedRadio.state].filter(Boolean).join(' · ')}</p>
           {requestedRadio.isAvailable === false
-            ? <><p>{requestedRadio.catalogNote}</p><a href={requestedRadio.replacementUrl} target="_blank" rel="noopener noreferrer">Ouvir a Rádio Eldorado, atual ocupante dos 107,9 MHz</a></>
+            ? <><p>{requestedRadio.catalogNote}</p><a href={requestedRadio.replacementUrl} target="_blank" rel="noopener noreferrer">Ouvir {requestedRadio.replacementName || 'a estação atual'}</a></>
             : <button type="button" onClick={() => play(requestedRadio)}>Ouvir {requestedRadio.name}</button>}
         </section>}
 
-        <AdUnit slot={AD_SLOTS.bottom} format="horizontal" className="ad-unit--bottom" />
+        {!currentRadio && <AdUnit slot={AD_SLOTS.bottom} format="horizontal" className="ad-unit--bottom" />}
 
         <section className="app__seo-content" aria-labelledby="radio-directory-title">
           <div className="app__footer-copy">
