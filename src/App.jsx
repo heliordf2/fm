@@ -16,7 +16,6 @@ import SortBar from './components/SortBar'
 import { AD_SLOTS } from './config/adsense'
 import { categories } from './data/radios'
 import { sortRadios } from './utils/sortRadios'
-import { getEditorialProfile } from './data/editorialProfiles.js'
 import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioByPath, searchRadios } from './data/radioRepository'
 import { isCityEditorialReady } from './data/cityEditorial.js'
 import './styles/shared.css'
@@ -283,7 +282,7 @@ function App() {
             </div>
             <div className="app__frequency-list">
               {featuredRadios.map((radio) => (
-                <a href={getEditorialProfile(radio.id) ? `/${radio.path}` : `/?radio=${encodeURIComponent(radio.path)}`} key={radio.id}>
+                <a href={`/${radio.path}`} key={radio.id}>
                   <strong>{radio.name}</strong>
                   <span>{[radio.state, radio.frequency].filter(Boolean).join(' · ')}</span>
                 </a>
