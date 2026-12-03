@@ -18,6 +18,7 @@ import { categories } from './data/radios'
 import { sortRadios } from './utils/sortRadios'
 import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioByPath, searchRadios } from './data/radioRepository'
 import { isCityEditorialReady } from './data/cityEditorial.js'
+import { homeFaqItems } from './data/homeFaq.js'
 import './styles/shared.css'
 import './App.css'
 
@@ -318,10 +319,22 @@ function App() {
                 <a href="/genero/noticias">Notícias</a>
                 <a href="/genero/adulto-flashback">Adulto/Flashback</a>
                 <a href="/genero/gospel">Gospel</a>
+                <a href="/genero/mpb">MPB/Música Brasileira</a>
+                <a href="/genero/esportes">Esportes</a>
                 <a href="/genero/internacional">Internacional</a>
               </div>
             </div>
           </nav>
+
+          <section className="app__faq" aria-labelledby="home-faq-title">
+            <h2 id="home-faq-title">Perguntas frequentes sobre ouvir rádio online</h2>
+            {homeFaqItems.map((item) => (
+              <details key={item.q}>
+                <summary>{item.q}</summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </section>
 
         </section>
 

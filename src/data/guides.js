@@ -1,4 +1,70 @@
 export const GUIDE_ARTICLES = {
+  "/guia/streaming-radio-aac-mp3-hls-dados-moveis": {
+    "title": "Como funciona a transmissão de rádio online: AAC, MP3, HLS e consumo de dados",
+    "description": "Entenda a diferença entre codecs de áudio e HLS, estime o consumo de dados de um stream e veja como controlar a escuta no celular.",
+    "leadParagraphs": [
+      "Quando você ouve uma rádio pelo navegador, o áudio chega pela conexão de internet a partir de um servidor da emissora ou de seu distribuidor. Isso é diferente da recepção FM por antena: o streaming pode alcançar ouvintes fora da área terrestre, mas depende da rede, do endereço da transmissão e da compatibilidade do aparelho.",
+      "Termos como MP3, AAC e HLS aparecem nesse caminho, mas não significam a mesma coisa. MP3 e AAC são formatos de codificação de áudio; HLS é um protocolo de entrega de mídia pela internet. Entender essa diferença ajuda a interpretar a qualidade, a compatibilidade e o consumo de dados sem presumir que todas as rádios usam a mesma tecnologia."
+    ],
+    "sources": [
+      { "label": "MDN — codecs de áudio e compatibilidade na web", "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Audio_codecs" },
+      { "label": "MDN — fundamentos de áudio entre navegadores", "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Audio_and_video_delivery/Cross-browser_audio_basics" },
+      { "label": "IETF — RFC 8216, HTTP Live Streaming", "url": "https://datatracker.ietf.org/doc/html/rfc8216" },
+      { "label": "Apple Developer — visão geral do HTTP Live Streaming", "url": "https://developer.apple.com/documentation/HTTP-Live-Streaming" },
+      { "label": "Android Help — consultar uso de dados móveis", "url": "https://support.google.com/android/answer/14792638?hl=pt-BR" }
+    ],
+    "nextTitles": [
+      "Como testar se uma falha de áudio está no stream, no navegador ou na conexão",
+      "O que significam bitrate, sample rate e canais no áudio de uma rádio online",
+      "Como ouvir rádio pelo navegador com a tela do celular bloqueada",
+      "FM terrestre, rádio online e podcast: diferenças de sinal, atraso e consumo"
+    ],
+    "sections": [
+      {
+        "title": "MP3 e AAC: como o áudio é codificado",
+        "paragraphs": [
+          "MP3 e AAC são codecs com perdas: reduzem o tamanho do áudio descartando parte da informação sonora segundo seus métodos de codificação. O objetivo é tornar a transmissão mais viável em determinada taxa de bits. A qualidade percebida depende do codec, da taxa escolhida, do material de origem, da codificação e do equipamento de escuta.",
+          "Não é correto concluir que qualquer AAC soe melhor do que qualquer MP3 apenas pelo nome. Uma comparação justa exigiria conhecer as configurações e ouvir o mesmo material. Além disso, o navegador e o dispositivo precisam aceitar o formato usado pelo stream; a compatibilidade varia. Se uma estação não tocar, consulte a ficha e tente o player oficial da emissora para comparar."
+        ]
+      },
+      {
+        "title": "Bitrate e uma estimativa de dados por hora",
+        "paragraphs": [
+          "Bitrate é a quantidade de bits transmitida por segundo. Mantidas as demais condições, uma taxa mais alta tende a transferir mais dados e pode permitir uma codificação com mais informação, mas não determina sozinha a qualidade percebida. A emissora escolhe os parâmetros do stream e nem sempre os informa ao ouvinte.",
+          "Uma estimativa simples usa a conversão de bits para bytes: bitrate em kbps × 0,45 ≈ megabytes decimais por hora. Assim, um fluxo constante de 64 kbps corresponde a aproximadamente 28,8 MB por hora; a 128 kbps, aproximadamente 57,6 MB. Uma hora diária durante 30 dias, a 128 kbps, ficaria perto de 1,73 GB só para o fluxo de áudio.",
+          "Esses números são cálculos aproximados, não uma medição de cada rádio. Cabeçalhos, reconexões, variações no fluxo e outros dados carregados pelo site podem alterar o total visto no aparelho. Para conferir seu caso, compare o medidor de dados móveis do sistema antes e depois de um período de escuta."
+        ]
+      },
+      {
+        "title": "HLS é uma forma de entrega, não um codec",
+        "paragraphs": [
+          "HTTP Live Streaming, ou HLS, organiza a entrega de mídia pela web usando playlists e segmentos. Em transmissões configuradas com várias versões de qualidade, um cliente compatível pode alternar entre elas de acordo com a conexão. Essa adaptação depende de o provedor oferecer as variantes e de o player conseguir selecioná-las; nem todo stream HLS tem múltiplas taxas disponíveis.",
+          "O áudio dentro de uma entrega HLS ainda precisa estar codificado em um formato compatível, como AAC em implementações comuns. Portanto, dizer que uma rádio usa HLS não informa, por si só, o codec ou o bitrate. Há também streams de áudio que chegam como fluxo contínuo por outros métodos. A ficha ou o player pode não expor esses detalhes."
+        ]
+      },
+      {
+        "title": "Compatibilidade depende do navegador e do endereço",
+        "paragraphs": [
+          "O elemento de áudio da web não garante suporte universal a todos os formatos e protocolos. O resultado depende do navegador, do sistema operacional, do codec e de como o servidor entrega os dados. Por isso, uma transmissão que funciona em um aparelho pode falhar em outro ou exigir o player oficial da estação.",
+          "Se o áudio não começar, atualize a página, confira a conexão e teste outra rádio. Se apenas uma estação falhar, o endereço ou a configuração daquele stream pode estar indisponível ou incompatível. Se o problema continuar, abra o site oficial da emissora e informe ao diretório o nome da estação, o horário aproximado, o navegador e o dispositivo usados."
+        ]
+      },
+      {
+        "title": "Como controlar o consumo no celular",
+        "paragraphs": [
+          "O stream precisa continuar sendo recebido enquanto o áudio toca. Favoritar uma estação facilita encontrá-la depois, mas não reduz o tráfego. Para evitar consumo inesperado, encerre a reprodução quando terminar e use Wi-Fi se for ouvir por bastante tempo e seu plano móvel for limitado.",
+          "Algumas emissoras oferecem um seletor de qualidade ou canais com bitrates diferentes; quando essa opção existir no player oficial, escolher uma taxa menor costuma reduzir a quantidade de dados transferidos por hora. O catálogo não controla a qualidade do stream de terceiros, então essa alternativa pode não estar disponível nesta página.",
+          "O Android e o iOS mostram o uso de dados por aplicativo e por período nas configurações do aparelho; os nomes dos menus variam conforme a versão. Anote a leitura, ouça por um intervalo conhecido e confira novamente. Esse teste prático é mais útil do que aplicar uma média genérica a todas as estações."
+        ],
+        "items": [
+          "Prefira Wi-Fi para sessões longas quando quiser preservar o pacote móvel.",
+          "Pare o player ao terminar, inclusive se estiver usando outro aplicativo.",
+          "Confira no sistema do celular o consumo atribuído ao navegador.",
+          "Use uma opção de bitrate menor apenas quando a própria emissora a oferecer."
+        ]
+      }
+    ]
+  },
   "/guia/frequencias-de-radio-fm": {
     "title": "Como identificar uma rádio pela frequência FM",
     "sources": [

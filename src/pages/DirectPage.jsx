@@ -19,6 +19,7 @@ import { useFavorites } from '../hooks/useFavorites.js'
 import { useHiddenRadios } from '../hooks/useHiddenRadios.js'
 import { CATALOG_REVIEWED_AT, GENRE_DESCRIPTIONS, GENRE_LABELS, describeCityInsight, describeFrequency, describeGenre, describeHowToListen, describeLocation, describeStationProfile, getAllRadios, getEditorialProfile, getIndexableCitiesWithState, getIndexableStates, getLocationBreakdown, getRadioByPath, getRadioMetaDescription, getRadioPageTitle, getRadiosByCity, getRadiosByGenre, getRelatedRadios, getStateArticle, isIndexableListing, slugify } from '../data/radioRepository.js'
 import { faqItems } from '../data/faq.js'
+import { homeFaqItems } from '../data/homeFaq.js'
 import { guideFaqItems } from '../data/guideFaq.js'
 import { BRAZIL_STATES, ROADMAP_GAPS } from '../data/roadmap.js'
 import { STREAM_STATUS, STREAM_STATUS_CHECKED_AT } from '../data/streamStatus.js'
@@ -173,6 +174,8 @@ const GENRE_ROUTES = {
   '/genero/adulto-flashback': { name: GENRE_LABELS.adulto, label: 'gênero', genreKey: 'adulto', radios: () => getRadiosByGenre('adulto') },
   '/genero/gospel': { name: GENRE_LABELS.gospel, label: 'gênero', genreKey: 'gospel', radios: () => getRadiosByGenre('gospel') },
   '/genero/internacional': { name: GENRE_LABELS.international, label: 'gênero', genreKey: 'international', radios: () => getRadiosByGenre('international') },
+  '/genero/mpb': { name: GENRE_LABELS.mpb, label: 'gênero', genreKey: 'mpb', radios: () => getRadiosByGenre('mpb') },
+  '/genero/esportes': { name: GENRE_LABELS.esportes, label: 'gênero', genreKey: 'esportes', radios: () => getRadiosByGenre('esportes') },
 }
 
 function getCityUnderStateRouteConfig(path) {
@@ -200,6 +203,7 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
   const radios = config.radios()
   const isCity = config.label === 'cidade'
   const isState = config.label === 'estado'
+  const isGenre = config.label === 'gênero'
   const cityEditorial = isCity && config.state ? getCityEditorial(slugify(config.state), slugify(config.name)) : null
   const cityCatalogSummary = cityEditorial ? getCityCatalogSummary(radios) : null
   const article = isState ? getStateArticle(config.name) : 'de'
@@ -208,7 +212,7 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
     ? `Rádios de ${config.name} ao vivo: ouça grátis | Rádio FM Online`
     : isState
       ? `Rádios ${article} ${config.name} ao vivo | Rádio FM Online`
-      : `Rádios de ${config.name} ao vivo | Rádio FM Online`
+      : `Rádios ${config.name} ao vivo | Rádio FM Online`
   const description = isCity
     ? `Ouça ${radios.length} rádios FM de ${place} ao vivo e grátis. Compare frequências, gêneros e emissoras locais para ouvir rádio online agora.`
     : isState
@@ -219,7 +223,7 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
   const breadcrumbItems = [
     { label: 'Início', href: '/' },
     hasParentStatePage && { label: config.state, href: `/${citySlugForState}` },
-    { label: isState ? `Rádios ${article} ${config.name}` : `Rádios de ${config.name}`, href: path },
+    { label: isState ? `Rádios ${article} ${config.name}` : isGenre ? `Rádios ${config.name}` : `Rádios de ${config.name}`, href: path },
   ].filter(Boolean)
   const schemas = [
     ORGANIZATION_SCHEMA,
@@ -228,7 +232,7 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
     breadcrumbSchema(breadcrumbItems),
   ]
   const cityIsEditoriallyReady = !isCity || (config.state && isCityEditorialReady(slugify(config.state), slugify(config.name)))
-  usePageSeo({ title, description, path, noindex: !cityIsEditoriallyReady || (isState && !isIndexableListing(radios)), schemas })
+  usePageSeo({ title, description, path, noindex: !cityIsEditoriallyReady || ((isState || isGenre) && !isIndexableListing(radios)), schemas })
   const insight = (isCity || isState) ? describeCityInsight(radios) : null
   const stateLocations = isState ? getLocationBreakdown(radios) : []
   const stateTopCities = stateLocations.slice(0, 3).map((entry) => `${entry.city} (${entry.count})`)
@@ -243,14 +247,13 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
       ].filter(Boolean).join(', ') + '.'
     : null
   const kicker = isCity ? `Rádio online em ${config.name}` : isState ? `Rádio online ${article} ${config.name}` : `Catálogo por ${config.label}`
-  const h1 = isCity ? `Rádios de ${config.name} ao vivo — ouça FM grátis` : isState ? `Rádios ${article} ${config.name} ao vivo` : `Rádios de ${config.name} ao vivo`
+  const h1 = isCity ? `Rádios de ${config.name} ao vivo — ouça FM grátis` : isState ? `Rádios ${article} ${config.name} ao vivo` : `Rádios ${config.name} ao vivo`
   const howToHeading = isCity ? `Como ouvir rádio em ${config.name}` : isState ? `Como ouvir rádio ${article} ${config.name}` : 'Explore o catálogo'
   const howToText = isCity
     ? `Escolha uma emissora de ${config.name} na lista acima e toque em ouvir para começar a transmissão ao vivo pelo navegador, sem baixar aplicativos.`
     : isState
       ? `Escolha uma emissora ${article} ${config.name} na lista acima e toque em ouvir para começar a transmissão ao vivo pelo navegador, sem baixar aplicativos.`
       : 'Abra a página de cada estação para consultar dados, fonte oficial e rádios relacionadas.'
-  const isGenre = config.label === 'gênero'
   const genreDescription = isGenre ? GENRE_DESCRIPTIONS[config.genreKey] : null
   const locationBreakdown = (isState || isGenre) ? getLocationBreakdown(radios) : []
   const indexableCitySlugs = (isState || isGenre) ? new Set(getIndexableCitiesWithState().filter((city) => isCityEditorialReady(city.stateSlug, city.slug)).map((city) => `${city.stateSlug}/${city.slug}`)) : null
@@ -483,7 +486,7 @@ function GuidePage() {
 function ArticleGuidePage({ path, article }) {
   const breadcrumbItems = [{ label: 'Início', href: '/' }, { label: 'Guia', href: '/guia/como-ouvir-radio-online' }, { label: article.title, href: path }]
   usePageSeo({ title: `${article.title} | Rádio FM Online`, description: article.description, path, schemas: [ORGANIZATION_SCHEMA, WEBSITE_SCHEMA, breadcrumbSchema(breadcrumbItems)] })
-  return <main className="direct-main"><div className="direct-article-page"><Breadcrumb items={breadcrumbItems} /><article className="direct-article"><p className="direct-kicker">Guia prático</p><h1>{article.title}</h1><p className="direct-lead">{article.lead}</p><nav aria-label="Neste guia"><ul>{article.sections.map((section, index) => <li key={section.title}><a href={`#passo-${index + 1}`}>{section.title}</a></li>)}</ul></nav>{article.calculator && <DataUsageCalculator />}{article.sections.map((section, index) => <section id={`passo-${index + 1}`} key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}{article.sources && <aside><h2>Referências</h2><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}<GuideLibrary currentPath={path} /><h2>Continue explorando</h2><p>Veja também o <a href="/guia/como-ouvir-radio-online">guia para ouvir rádio online</a> e navegue pelas páginas de <a href="/genero/noticias">notícias</a>, <a href="/genero/pop">pop</a> e <a href="/sao-paulo/sao-paulo">rádios de São Paulo</a>.</p></article></div></main>
+  return <main className="direct-main"><div className="direct-article-page"><Breadcrumb items={breadcrumbItems} /><article className="direct-article"><p className="direct-kicker">Guia prático</p><h1>{article.title}</h1>{article.leadParagraphs ? article.leadParagraphs.map((paragraph) => <p className="direct-lead" key={paragraph}>{paragraph}</p>) : <p className="direct-lead">{article.lead}</p>}<nav aria-label="Neste guia"><ul>{article.sections.map((section, index) => <li key={section.title}><a href={`#passo-${index + 1}`}>{section.title}</a></li>)}</ul></nav>{article.calculator && <DataUsageCalculator />}{article.sections.map((section, index) => <section id={`passo-${index + 1}`} key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{section.items && <ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul>}</section>)}{article.nextTitles && <aside><h2>Próximos artigos da série</h2><ul>{article.nextTitles.map((title) => <li key={title}>{title}</li>)}</ul></aside>}{article.sources && <aside><h2>Fontes e referências técnicas</h2><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}<GuideLibrary currentPath={path} /><h2>Continue explorando</h2><p>Veja também o <a href="/guia/como-ouvir-radio-online">guia para ouvir rádio online</a> e navegue pelas páginas de <a href="/genero/noticias">notícias</a>, <a href="/genero/pop">pop</a> e <a href="/sao-paulo/sao-paulo">rádios de São Paulo</a>.</p></article></div></main>
 }
 
 function RoadmapPage() {

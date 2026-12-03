@@ -6,6 +6,8 @@ import process from 'node:process'
 import { CURIOSITIES, curiosityPath } from '../src/data/curiosities.js'
 import { getAllRadios } from '../src/data/radioRepository.js'
 import { getEditorialProfile } from '../src/data/editorialProfiles.js'
+import { homeFaqItems } from '../src/data/homeFaq.js'
+import { GUIDE_ARTICLES } from '../src/data/guides.js'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const site = 'https://radiofmonline.com.br'
@@ -26,15 +28,28 @@ async function visit(directory) {
 }
 await visit(dist)
 assert.ok(pages.size > 0, 'Execute npm run build antes da auditoria')
+const homeHtml = pages.get('/') || ''
+for (const item of homeFaqItems) {
+  if (!homeHtml.includes(item.q) || !homeHtml.includes(item.a)) errors.push(`Home: FAQ ausente do HTML pré-renderizado (${item.q})`)
+}
+for (const path of ['/genero/mpb', '/genero/esportes']) {
+  if (!pages.has(path)) errors.push(`Gênero: página pré-renderizada ausente ${path}`)
+}
+const streamingGuidePath = '/guia/streaming-radio-aac-mp3-hls-dados-moveis'
+const streamingGuideHtml = pages.get(streamingGuidePath) || ''
+const streamingGuide = GUIDE_ARTICLES[streamingGuidePath]
+if (!streamingGuideHtml.includes(streamingGuide.title)) errors.push(`${streamingGuidePath}: artigo ausente do HTML pré-renderizado`)
+for (const source of streamingGuide.sources) if (!streamingGuideHtml.includes(source.url)) errors.push(`${streamingGuidePath}: fonte ausente do HTML`)
+for (const title of streamingGuide.nextTitles) if (!streamingGuideHtml.includes(title)) errors.push(`${streamingGuidePath}: título da série ausente do HTML`)
 for (const radio of getAllRadios()) {
   const route = `/${radio.path}`
   const html = pages.get(route)
-  if (!getEditorialProfile(radio.id)) {
-    if (!redirects.has(route)) errors.push(`${route}: rádio sem perfil editorial precisa redirecionar para o player inicial`)
-    else if (!redirects.get(route).startsWith('/?radio=')) errors.push(`${route}: destino deve selecionar a rádio na página inicial`)
-  } else if (!html) errors.push(`Catálogo: página editorial de rádio ausente ${route}`)
+  if (!html) errors.push(`Catálogo: página individual de rádio ausente ${route}`)
   else {
+    const expectedRobots = getEditorialProfile(radio.id) ? 'index,follow' : 'noindex,follow'
+    if (!html.includes(`<meta name="robots" content="${expectedRobots}"`)) errors.push(`${route}: robots incompatível com o estado editorial da ficha`)
     if (html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) errors.push(`${route}: publicidade não habilitada para fichas de rádio`)
+    if (redirects.has(route)) errors.push(`${route}: ficha própria não deve redirecionar para a página inicial`)
   }
 }
 const adsTxt = await readFile(path.join(dist, 'ads.txt'), 'utf8')

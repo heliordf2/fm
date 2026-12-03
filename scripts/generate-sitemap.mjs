@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises'
-import { getAllRadios, getEditorialProfile, getIndexableCitiesWithState, getIndexableStates, isIndexableListing } from '../src/data/radioRepository.js'
+import { getAllRadios, getEditorialProfile, getIndexableCitiesWithState, getIndexableStates, getRadiosByGenre, isIndexableListing } from '../src/data/radioRepository.js'
 import { isCityEditorialReady } from '../src/data/cityEditorial.js'
 import { GUIDE_ARTICLES } from '../src/data/guides.js'
 import { NEWS_ARTICLES, newsPath } from '../src/data/news.js'
@@ -29,6 +29,7 @@ const urls = [
   '/genero/sertanejo',
   '/genero/adulto-flashback',
   '/genero/gospel',
+  ...['mpb'].filter((genre) => isIndexableListing(getRadiosByGenre(genre))).map((genre) => `/genero/${genre}`),
   '/genero/internacional',
   '/guia/como-ouvir-radio-online',
   ...Object.keys(GUIDE_ARTICLES),

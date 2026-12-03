@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { getGenreMetaDescription } from '../src/data/metaDescriptions.js'
 import { GENRE_DESCRIPTIONS, describeCityInsight, describeFrequency, describeGenre, describeHowToListen, describeLocation, describeStationProfile, getAllRadios, getEditorialProfile, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getLocationBreakdown, getRadioMetaDescription, getRadioPageTitle, getRadiosByGenre, getRelatedRadios, getStateArticle, isIndexableListing, slugify } from '../src/data/radioRepository.js'
 import { faqItems } from '../src/data/faq.js'
+import { homeFaqItems } from '../src/data/homeFaq.js'
 import { guideFaqItems } from '../src/data/guideFaq.js'
 import { BRAZIL_STATES, ROADMAP_GAPS } from '../src/data/roadmap.js'
 import { STREAM_STATUS, STREAM_STATUS_CHECKED_AT } from '../src/data/streamStatus.js'
@@ -34,14 +35,19 @@ const indexableCitySlugs = new Set(indexableCities.map((city) => `${city.stateSl
 const indexableStateSlugs = new Set(indexableStates.map((state) => state.slug))
 
 function radioList(items) {
-  return `<ul>${items.map((radio) => `<li><a href="${getEditorialProfile(radio.id) ? `/${radio.path}` : `/?radio=${encodeURIComponent(radio.path)}`}"${getEditorialProfile(radio.id) ? '' : ' aria-label="Ouvir ' + escape(radio.name) + ' na página inicial"'}>${escape(radio.name)}</a>${radio.frequency ? ` — ${escape(radio.frequency)}` : ''}${radio.genreLabels.length ? ` — ${escape(radio.genreLabels.join(', '))}` : ''}</li>`).join('')}</ul>`
+  return `<ul>${items.map((radio) => `<li><a href="/${radio.path}">${escape(radio.name)}</a>${radio.frequency ? ` — ${escape(radio.frequency)}` : ''}${radio.genreLabels.length ? ` — ${escape(radio.genreLabels.join(', '))}` : ''}</li>`).join('')}</ul>`
 }
 
 const HOME_GENRES = [
   { path: '/genero/pop', name: 'Pop' },
+  { path: '/genero/popular', name: 'Popular/Eclética' },
   { path: '/genero/rock', name: 'Rock' },
   { path: '/genero/sertanejo', name: 'Sertanejo' },
   { path: '/genero/noticias', name: 'Notícias' },
+  { path: '/genero/adulto-flashback', name: 'Adulto/Flashback' },
+  { path: '/genero/gospel', name: 'Gospel' },
+  { path: '/genero/mpb', name: 'MPB/Música Brasileira' },
+  { path: '/genero/esportes', name: 'Esportes' },
   { path: '/genero/internacional', name: 'Internacional' },
 ]
 
@@ -55,6 +61,7 @@ function exploreCatalogNav() {
 const organization = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Rádio FM Online', url: `${SITE}/`, logo: `${SITE}/favicon.svg`, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: '+55-11-97400-4755', availableLanguage: 'Portuguese' } }
 const website = { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Rádio FM Online', inLanguage: 'pt-BR', publisher: { '@id': `${SITE}/#organization` }, potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE}/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } }
 const faqSchema = { '@type': 'FAQPage', mainEntity: faqItems.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
+const homeFaqSchema = { '@type': 'FAQPage', mainEntity: homeFaqItems.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
 const guidePageFaqSchema = { '@type': 'FAQPage', mainEntity: [...faqItems, ...guideFaqItems].map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
 const breadcrumbSchema = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.label, item: `${SITE}${item.href}` })) })
 const breadcrumbNav = (items) => `<nav>${items.map((item, index) => (index === items.length - 1 ? escape(item.label) : `<a href="${item.href}">${escape(item.label)}</a> / `)).join('')}</nav>`
@@ -83,8 +90,9 @@ function guideLibrary(currentPath) {
   return `<nav class="guide-library" aria-label="Guias para aproveitar a rádio online"><h2>Guias para aproveitar a rádio online</h2><div class="guide-library__grid">${Object.entries(GUIDE_ARTICLES).filter(([path]) => path !== currentPath).map(([path, article]) => `<a href="${path}"><strong>${escape(article.title)}</strong><span>${escape(article.description)}</span></a>`).join('')}</div></nav>`
 }
 
-const rootContent = `<main><h1>Rádio FM Online</h1><section><h2>Ouça rádios FM ao vivo</h2><p>Descubra estações de rádio brasileiras e internacionais em um player simples, rápido e com busca por nome, frequência ou cidade. Aproveite uma experiência prática para ouvir rádios FM ao vivo, salvar favoritas e alternar entre gêneros como pop, rock, sertanejo, notícias e internacional.</p><h2>Rádios em destaque</h2><p>Uma rádio por estado brasileiro, em ordem alfabética, para representar a cobertura nacional do catálogo. O restante das ${radios.length} estações está organizado por estado, cidade e gênero logo abaixo.</p>${radioList(getFeaturedRadios())}</section>${exploreCatalogNav()}</main><footer><strong>Rádio FM Online</strong><p>Catálogo independente de estações ao vivo.</p><nav><a href="/guia/como-ouvir-radio-online">Guia</a> <a href="/relaxar">Relaxar</a> <a href="/sobre.html">Sobre</a> <a href="/privacy-policy.html">Privacidade</a> <a href="/terms.html">Termos</a> <a href="/direitos-autorais.html">Direitos autorais</a> <a href="https://wa.me/5511974004755">Fale conosco</a></nav></footer>`
-const rootSchemas = [organization, website, { '@type': 'WebPage', '@id': `${SITE}/#webpage`, url: `${SITE}/`, name: 'Rádio FM Online: Ouça rádios ao vivo grátis', isPartOf: { '@id': `${SITE}/#website` }, inLanguage: 'pt-BR' }, { '@type': 'ItemList', numberOfItems: radios.length, itemListElement: radios.map((radio, index) => ({ '@type': 'ListItem', position: index + 1, name: radio.name, url: `${SITE}/${radio.path}` })) }]
+const homeFaqContent = `<section class="app__faq"><h2>Perguntas frequentes sobre ouvir rádio online</h2>${homeFaqItems.map((item) => `<details><summary>${escape(item.q)}</summary><p>${escape(item.a)}</p></details>`).join('')}</section>`
+const rootContent = `<main><h1>Rádio FM Online</h1><section><h2>Ouça rádios FM ao vivo</h2><p>Descubra estações de rádio brasileiras e internacionais em um player simples, rápido e com busca por nome, frequência ou cidade. Aproveite uma experiência prática para ouvir rádios FM ao vivo, salvar favoritas e alternar entre gêneros como pop, rock, sertanejo, notícias e internacional.</p><h2>Rádios em destaque</h2><p>Uma rádio por estado brasileiro, em ordem alfabética, para representar a cobertura nacional do catálogo. O restante das ${radios.length} estações está organizado por estado, cidade e gênero logo abaixo.</p>${radioList(getFeaturedRadios())}</section>${exploreCatalogNav()}${homeFaqContent}</main><footer><strong>Rádio FM Online</strong><p>Catálogo independente de estações ao vivo.</p><nav><a href="/guia/como-ouvir-radio-online">Guia</a> <a href="/relaxar">Relaxar</a> <a href="/sobre.html">Sobre</a> <a href="/privacy-policy.html">Privacidade</a> <a href="/terms.html">Termos</a> <a href="/direitos-autorais.html">Direitos autorais</a> <a href="https://wa.me/5511974004755">Fale conosco</a></nav></footer>`
+const rootSchemas = [organization, website, { '@type': 'WebPage', '@id': `${SITE}/#webpage`, url: `${SITE}/`, name: 'Rádio FM Online: Ouça rádios ao vivo grátis', isPartOf: { '@id': `${SITE}/#website` }, inLanguage: 'pt-BR' }, { '@type': 'ItemList', numberOfItems: radios.length, itemListElement: radios.map((radio, index) => ({ '@type': 'ListItem', position: index + 1, name: radio.name, url: `${SITE}/${radio.path}` })) }, homeFaqSchema]
 await writeFile(new URL('index.html', dist), render({ path: '/', title: 'Rádio FM Online: Ouça rádios ao vivo grátis', description: 'Ouça rádio FM online grátis e ao vivo. Encontre estações brasileiras e internacionais por nome, cidade, frequência ou gênero.', content: rootContent, schemas: rootSchemas }), 'utf8')
 
 const directRoutes = radios.map((radio) => {
@@ -134,11 +142,13 @@ directRoutes.push({ path: '/relaxar', title: 'Sons para relaxar | Rádio FM Onli
 
 for (const [path, article] of Object.entries(GUIDE_ARTICLES)) {
   const breadcrumbItems = [{ label: 'Início', href: '/' }, { label: 'Guia', href: '/guia/como-ouvir-radio-online' }, { label: article.title, href: path }]
-  const sections = article.sections.map((section, index) => `<section id="passo-${index + 1}"><h2>${escape(section.title)}</h2>${section.paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join('')}</section>`).join('')
+  const sections = article.sections.map((section, index) => `<section id="passo-${index + 1}"><h2>${escape(section.title)}</h2>${section.paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join('')}${section.items ? `<ul>${section.items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}</section>`).join('')
   const contents = `<nav aria-label="Neste guia"><ul>${article.sections.map((section, index) => `<li><a href="#passo-${index + 1}">${escape(section.title)}</a></li>`).join('')}</ul></nav>`
-  const sources = article.sources ? `<aside><h2>Referências</h2><ul>${article.sources.map((source) => `<li><a href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul></aside>` : ''
+  const sources = article.sources ? `<aside><h2>Fontes e referências técnicas</h2><ul>${article.sources.map((source) => `<li><a href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul></aside>` : ''
+  const lead = article.leadParagraphs ? article.leadParagraphs.map((paragraph) => `<p class="direct-lead">${escape(paragraph)}</p>`).join('') : `<p>${escape(article.lead)}</p>`
+  const nextTitles = article.nextTitles ? `<aside><h2>Próximos artigos da série</h2><ul>${article.nextTitles.map((title) => `<li>${escape(title)}</li>`).join('')}</ul></aside>` : ''
   const calculator = article.calculator ? '<section class="data-calculator"><h2>Calcule o consumo de internet</h2><p>A 128 kbps, uma hora equivale a cerca de 57,6 MB; uma hora por dia durante 30 dias equivale a 1,73 GB.</p><p>Fórmula: kbps × horas por dia × dias × 0,45 = MB. A estimativa não inclui imagens, anúncios, protocolos de rede ou outros aplicativos. Ative o JavaScript para alterar os valores na calculadora.</p></section>' : ''
-  const content = `<main><div class="direct-article-page">${breadcrumbNav(breadcrumbItems)}<article><p>Guia prático</p><h1>${escape(article.title)}</h1><p>${escape(article.lead)}</p>${contents}${calculator}${sections}${sources}${guideLibrary(path)}<h2>Continue explorando</h2><p>Veja também o <a href="/guia/como-ouvir-radio-online">guia para ouvir rádio online</a>.</p></article></div></main>`
+  const content = `<main><div class="direct-article-page">${breadcrumbNav(breadcrumbItems)}<article><p>Guia prático</p><h1>${escape(article.title)}</h1>${lead}${contents}${calculator}${sections}${nextTitles}${sources}${guideLibrary(path)}<h2>Continue explorando</h2><p>Veja também o <a href="/guia/como-ouvir-radio-online">guia para ouvir rádio online</a>.</p></article></div></main>`
   directRoutes.push({ path, title: `${article.title} | Rádio FM Online`, description: article.description, content, schemas: [organization, website, breadcrumbSchema(breadcrumbItems)] })
 }
 
@@ -160,7 +170,7 @@ const roadmapStateTables = roadmapRows.map(({ state, active, gaps }) => {
   const activeRows = active.map((radio) => {
     const status = STREAM_STATUS[radio.id]
     const hasError = status && !status.ok
-    const radioHref = getEditorialProfile(radio.id) ? `/${radio.path}` : `/?radio=${encodeURIComponent(radio.path)}`
+    const radioHref = `/${radio.path}`
     return `<tr><td><a href="${radioHref}">${escape(radio.name)}</a></td><td>${escape(radio.city || '—')}</td><td>${escape(radio.frequency || '—')}</td><td>Sim</td><td>${hasError ? escape(status.error) : '—'}</td></tr>`
   }).join('')
   const gapRows = gaps.map((gap) => `<tr><td>${escape(gap.name)}</td><td>${escape(gap.city)}</td><td>${escape(gap.frequency)}</td><td>Não</td><td>—</td></tr>`).join('')
@@ -179,6 +189,8 @@ const genreRoutes = [
   { path: '/genero/adulto-flashback', name: 'Adulto/Flashback', label: 'gênero', genreKey: 'adulto', items: getRadiosByGenre('adulto') },
   { path: '/genero/gospel', name: 'Gospel', label: 'gênero', genreKey: 'gospel', items: getRadiosByGenre('gospel') },
   { path: '/genero/internacional', name: 'Internacional', label: 'gênero', genreKey: 'international', items: getRadiosByGenre('international') },
+  { path: '/genero/mpb', name: 'MPB/Música Brasileira', label: 'gênero', genreKey: 'mpb', items: getRadiosByGenre('mpb') },
+  { path: '/genero/esportes', name: 'Esportes', label: 'gênero', genreKey: 'esportes', items: getRadiosByGenre('esportes') },
 ]
 const cityRoutes = indexableCities
   .map((city) => ({ path: `/${city.stateSlug}/${city.slug}`, name: city.name, state: city.radios[0]?.state, label: 'cidade', items: city.radios }))
@@ -187,13 +199,14 @@ const taxonomyRoutes = [...cityRoutes, ...stateRoutes, ...genreRoutes]
 for (const route of taxonomyRoutes) {
   const isCity = route.label === 'cidade'
   const isState = route.label === 'estado'
+  const isGenre = route.label === 'gênero'
   const article = isState ? getStateArticle(route.name) : 'de'
   const place = isCity && route.state ? `${route.name}, ${route.state}` : route.name
   const title = isCity
     ? `Rádios de ${route.name} ao vivo: ouça grátis | Rádio FM Online`
     : isState
       ? `Rádios ${article} ${route.name} ao vivo | Rádio FM Online`
-      : `Rádios de ${route.name} ao vivo | Rádio FM Online`
+      : `Rádios ${route.name} ao vivo | Rádio FM Online`
   const description = isCity
     ? `Ouça ${route.items.length} rádios FM de ${place} ao vivo e grátis. Compare frequências, gêneros e emissoras locais para ouvir rádio online agora.`
     : isState
@@ -204,7 +217,7 @@ for (const route of taxonomyRoutes) {
   const breadcrumbItems = [
     { label: 'Início', href: '/' },
     hasParentStatePage && { label: route.state, href: `/${citySlugForState}` },
-    { label: isState ? `Rádios ${article} ${route.name}` : `Rádios de ${route.name}`, href: route.path },
+    { label: isState ? `Rádios ${article} ${route.name}` : isGenre ? `Rádios ${route.name}` : `Rádios de ${route.name}`, href: route.path },
   ].filter(Boolean)
   const intro = isCity
     ? `Escolha uma emissora de ${escape(route.name)} na lista abaixo e ouça ao vivo pelo navegador, sem baixar aplicativos.`
@@ -233,7 +246,6 @@ for (const route of taxonomyRoutes) {
   const stateEditorialSection = isState
     ? `<section><p>Leitura do catálogo</p><h2>Como as emissoras aparecem em ${escape(route.name)}</h2><p>${stateSummary} ${insightSentence}</p>${stateEditorial ? `<p>${escape(stateEditorial.focus)}</p><p>${escape(stateEditorial.guide)}</p>` : '<p>Os totais e formatos descrevem somente as fichas presentes neste diretório; não são um levantamento completo do dial nem uma medição de audiência. A frequência ajuda a identificar uma estação, mas a programação e a disponibilidade do áudio devem ser confirmadas nos canais oficiais de cada emissora.</p>'}<p><a href="/sobre.html#metodologia">Conheça os critérios de organização do catálogo</a>.</p></section>`
     : ''
-  const isGenre = route.label === 'gênero'
   const genreDescription = isGenre ? GENRE_DESCRIPTIONS[route.genreKey] : null
   const locationBreakdown = (isState || isGenre) ? getLocationBreakdown(route.items) : []
   const locationHeading = isState ? `Cidades ${article} ${escape(route.name)}` : `${escape(route.name)} por cidade`
@@ -251,7 +263,7 @@ for (const route of taxonomyRoutes) {
   const cityEditorialSection = cityEditorial && citySummary
     ? `<section><p>Leitura do catálogo</p><h2>${escape(cityEditorial.title)}</h2><p>${escape(cityEditorial.introduction)}</p><p>Há <strong>${citySummary.count} rádios cadastradas</strong> nesta cidade. Os formatos mais presentes são ${escape(citySummary.topFormats.join(', '))}.</p><p>Os números e formatos desta seção são calculados a partir do catálogo; a programação ao vivo pode mudar e deve ser confirmada na fonte oficial da emissora.</p>${citySections}${route.state ? `<p><a href="/${slugify(route.state)}">Ver todas as rádios de ${escape(route.state)}</a></p>` : ''}${cityEditorial.sources?.length ? `<h3>Fontes oficiais consultadas</h3><ul>${cityEditorial.sources.map((source) => `<li><a href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul>` : ''}</section>`
     : ''
-  directRoutes.push({ path: route.path, title, description, noindex: !cityIsEditoriallyReady || (isState && !isIndexableListing(route.items)), content: `<main>${breadcrumbNav(breadcrumbItems)}<h1>Rádios ${isState ? `${article} ${escape(route.name)}` : `de ${escape(route.name)}`} ao vivo${isCity ? ' — ouça FM grátis' : ''}</h1><p>${intro}</p>${radioList(route.items)}${stateEditorialSection}<h2>${copyHeading}</h2><p>${copyText}</p>${insightSentence && !isState ? `<p>${insightSentence}</p>` : ''}${cityEditorialSection}${locationSection}</main>`, schemas: [organization, website, breadcrumbSchema(breadcrumbItems), { '@type': 'ItemList', numberOfItems: route.items.length, itemListElement: route.items.map((radio, index) => ({ '@type': 'ListItem', position: index + 1, name: radio.name, url: `${SITE}/${radio.path}` })) }] })
+  directRoutes.push({ path: route.path, title, description, noindex: !cityIsEditoriallyReady || ((isState || isGenre) && !isIndexableListing(route.items)), content: `<main>${breadcrumbNav(breadcrumbItems)}<h1>${isCity ? `Rádios de ${escape(route.name)} ao vivo — ouça FM grátis` : isState ? `Rádios ${article} ${escape(route.name)} ao vivo` : isGenre ? `Rádios ${escape(route.name)} ao vivo` : `Rádios de ${escape(route.name)} ao vivo`}</h1><p>${intro}</p>${radioList(route.items)}${stateEditorialSection}<h2>${copyHeading}</h2><p>${copyText}</p>${insightSentence && !isState ? `<p>${insightSentence}</p>` : ''}${cityEditorialSection}${locationSection}</main>`, schemas: [organization, website, breadcrumbSchema(breadcrumbItems), { '@type': 'ItemList', numberOfItems: route.items.length, itemListElement: route.items.map((radio, index) => ({ '@type': 'ListItem', position: index + 1, name: radio.name, url: `${SITE}/${radio.path}` })) }] })
 }
 
 const newsCards = NEWS_ARTICLES.map((article) => `<article><p>${escape(article.category)} · ${escape(article.period)}</p><h2><a href="${newsPath(article)}">${escape(article.title)}</a></h2><p>${escape(article.description)}</p></article>`).join('')
