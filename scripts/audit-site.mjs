@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from 'node:fs/promises'
+﻿import { readdir, readFile, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import assert from 'node:assert/strict'
@@ -6,6 +6,7 @@ import process from 'node:process'
 import { CURIOSITIES, curiosityPath } from '../src/data/curiosities.js'
 import { getAllRadios } from '../src/data/radioRepository.js'
 import { getEditorialProfile } from '../src/data/editorialProfiles.js'
+import { HOME_EDITORIAL_TITLE } from '../src/data/homeEditorial.js'
 import { homeFaqItems } from '../src/data/homeFaq.js'
 import { GUIDE_ARTICLES } from '../src/data/guides.js'
 
@@ -29,6 +30,11 @@ async function visit(directory) {
 await visit(dist)
 assert.ok(pages.size > 0, 'Execute npm run build antes da auditoria')
 const homeHtml = pages.get('/') || ''
+if (!homeHtml.includes(HOME_EDITORIAL_TITLE)) errors.push('Home: bloco editorial ausente do HTML pré-renderizado')
+if (!homeHtml.includes('Uma estimativa simples é multiplicar os kbps por 0,45')) errors.push('Home: estimativa de consumo ausente do HTML pré-renderizado')
+const newsHtml = pages.get('/novidades') || ''
+if (!newsHtml.includes('<details class="news-archive"><summary>Consultar arquivo de ranking')) errors.push('Novidades: arquivo de ranking não está recolhido por padrão')
+if (newsHtml.indexOf('Matérias e contexto') > newsHtml.indexOf('news-archive')) errors.push('Novidades: arquivo de ranking aparece antes das matérias recentes')
 for (const item of homeFaqItems) {
   if (!homeHtml.includes(item.q) || !homeHtml.includes(item.a)) errors.push(`Home: FAQ ausente do HTML pré-renderizado (${item.q})`)
 }

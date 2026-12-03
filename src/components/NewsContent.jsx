@@ -44,10 +44,10 @@ export default function NewsContent({ article }) {
       <a href="/novidades">← Todas as novidades</a>
     </article> : <>
       <header className="news-heading"><p className="news-category">Música, artistas e rádio</p><h1>Novidades para ampliar sua escuta</h1><p className="news-lead">{NEWS_DESCRIPTION}</p><p className="news-meta">Matérias com datas e fontes identificadas</p></header>
-      <NewsCharts />
       <h2 className="news-stories-title">Matérias e contexto</h2>
       <NewsCards />
       <aside className="news-editorial"><h2>Como selecionamos as pautas</h2><p>{NEWS_EDITORIAL}</p><p>As datas de publicação dos nossos textos são diferentes das datas dos acontecimentos. Esta seleção não pretende cobrir todos os lançamentos do período.</p><a href="/sobre.html">Conheça o projeto</a></aside>
+      <details className="news-archive"><summary>Consultar arquivo de ranking (edição de 14/09/2026)</summary><NewsCharts /></details>
     </>}
   </main>
 }

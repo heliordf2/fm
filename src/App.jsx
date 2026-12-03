@@ -19,6 +19,7 @@ import { sortRadios } from './utils/sortRadios'
 import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioByPath, searchRadios } from './data/radioRepository'
 import { isCityEditorialReady } from './data/cityEditorial.js'
 import { homeFaqItems } from './data/homeFaq.js'
+import { HOME_EDITORIAL_PARAGRAPHS, HOME_EDITORIAL_TITLE } from './data/homeEditorial.js'
 import './styles/shared.css'
 import './App.css'
 
@@ -325,6 +326,11 @@ function App() {
               </div>
             </div>
           </nav>
+
+          <section className="app__home-editorial" aria-labelledby="home-editorial-title">
+            <h2 id="home-editorial-title">{HOME_EDITORIAL_TITLE}</h2>
+            {HOME_EDITORIAL_PARAGRAPHS.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
 
           <section className="app__faq" aria-labelledby="home-faq-title">
             <h2 id="home-faq-title">Perguntas frequentes sobre ouvir rádio online</h2>
