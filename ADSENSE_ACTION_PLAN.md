@@ -9,11 +9,13 @@ Atualizado em 3 de dezembro de 2026. Este documento acompanha a implementação 
 - Datas de publicação e dados estruturados da notícia nova usam 02/12/2026; artigos anteriores preservam suas datas originais.
 - A área de Novidades identifica matérias por data e período sem apresentar fatos de setembro como novidades atuais.
 - O ranking Billboard de 14/09/2026 foi identificado como arquivo histórico, não como classificação atual.
+- Integrados textos específicos para os 17 estados restantes pedidos pelo proprietário, baseados nas cidades e categorias realmente presentes no catálogo; generalizações sem suporte sobre audiência, predominância estadual e estabilidade foram removidas. Os dados de cobertura do catálogo são explicitamente delimitados ao diretório.
+- Completados os editoriais das dez capitais prioritárias (São Paulo, Rio de Janeiro, Belo Horizonte, Curitiba, Porto Alegre, Salvador, Recife, Brasília, Goiânia e Fortaleza), com referências oficiais nas páginas e links de retorno para o estado.
 - As páginas da home mantêm blocos manuais com slots vazios e código de conexão AdSense ativo. Os anúncios manuais só aparecem com IDs configurados. Os blocos somem enquanto o player fixo está aberto, e os filtros de busca/seleção continuam em `noindex`.
 
 ## Auditoria do inventário editorial
 
-Última contagem local: 197 rádios; 30 perfis editoriais associados; 14 orientações próprias de escuta; 23 cidades com lista de pelo menos três estações; seis cidades com editorial completo e fontes, liberadas para indexação. Fichas sem perfil e cidades sem editorial permanecem fora do índice. Seis artigos de Curiosidades e os guias têm estrutura em seções e referências; as cinco matérias que já existiam em Novidades citam fontes, mas cobrem acontecimentos entre junho e setembro de 2026 e devem ser avaliadas como arquivo, não como cobertura atual.
+Última contagem local: 197 rádios; 30 perfis editoriais associados; 14 orientações próprias de escuta; 23 cidades com lista de pelo menos três estações; dez cidades com editorial completo e fontes, liberadas para indexação. Fichas sem perfil e cidades sem editorial permanecem fora do índice. Seis artigos de Curiosidades e os guias têm estrutura em seções e referências; as cinco matérias que já existiam em Novidades citam fontes, mas cobrem acontecimentos entre junho e setembro de 2026 e devem ser avaliadas como arquivo, não como cobertura atual.
 
 ## Plano de execução
 
@@ -55,8 +57,8 @@ Atualizado em 3 de dezembro de 2026. Este documento acompanha a implementação 
 
 ## Verificações executadas nesta revisão
 
-- `npm run build` — concluído; pré-renderizou a home, 260 páginas diretas e 404. Vite reportou aviso de chunk JavaScript acima de 500 kB.
-- `npm run audit:site` — 270 páginas HTML, 98 URLs no sitemap, 171 páginas `noindex`, zero erros estruturais.
+- `npm run build` — concluído; pré-renderizou a home, 265 páginas diretas e 404. Vite reportou aviso de chunk JavaScript acima de 500 kB.
+- `npm run audit:site` — 274 páginas HTML, 102 URLs no sitemap, 171 páginas `noindex`, zero erros estruturais.
 - `npm run audit:content` — confirmou os totais acima; também lista emissoras sem perfil/fonte e cidades pendentes.
 - A auditoria local não confirma a correção de todas as afirmações factuais, a disponibilidade de cada link externo, o resultado visual em dispositivos reais, consentimento publicitário em produção ou aprovação do AdSense.
 - Consulta de produção em 3 de dezembro de 2026: a home pública ainda diverge desta árvore local (inclui 23 links de cidades e a apresentação anterior do catálogo). Portanto, as correções locais desta revisão ainda não estão publicadas; confirme o deploy antes de pedir análise. A ferramenta de navegação não conseguiu abrir `/novidades`, `/privacidade`, `/ads.txt` ou `/sitemap.xml`, então esses recursos ainda precisam ser conferidos diretamente ou por navegador/terminal após o deploy.

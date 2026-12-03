@@ -6,6 +6,7 @@ import { guideFaqItems } from '../src/data/guideFaq.js'
 import { BRAZIL_STATES, ROADMAP_GAPS } from '../src/data/roadmap.js'
 import { STREAM_STATUS, STREAM_STATUS_CHECKED_AT } from '../src/data/streamStatus.js'
 import { getCityCatalogSummary, getCityEditorial, isCityEditorialReady } from '../src/data/cityEditorial.js'
+import { getStateEditorial } from '../src/data/stateEditorial.js'
 import { GUIDE_ARTICLES } from '../src/data/guides.js'
 import { NEWS_ARTICLES, NEWS_DATE, NEWS_DESCRIPTION, NEWS_EDITORIAL, newsDateLabel, newsPath, newsSchema } from '../src/data/news.js'
 import { NEWS_CHARTS, NEWS_CHART_NOTE } from '../src/data/newsCharts.js'
@@ -228,8 +229,9 @@ for (const route of taxonomyRoutes) {
   const stateSummary = isState
     ? `O catálogo reúne ${route.items.length} fichas de emissoras associadas a ${stateLocations.length} ${stateLocations.length === 1 ? 'cidade' : 'cidades'}${stateTopCities.length ? `; as cidades com mais registros são ${stateTopCities.map(escape).join(', ')}` : ''}.`
     : ''
+  const stateEditorial = isState ? getStateEditorial(route.name) : null
   const stateEditorialSection = isState
-    ? `<section><p>Leitura do catálogo</p><h2>Como as emissoras aparecem em ${escape(route.name)}</h2><p>${stateSummary} ${insightSentence}</p><p>Os totais e formatos descrevem somente as fichas presentes neste diretório; não são um levantamento completo do dial nem uma medição de audiência. A frequência ajuda a identificar uma estação, mas a programação e a disponibilidade do áudio devem ser confirmadas nos canais oficiais de cada emissora.</p><p><a href="/sobre.html#metodologia">Conheça os critérios de organização do catálogo</a>.</p></section>`
+    ? `<section><p>Leitura do catálogo</p><h2>Como as emissoras aparecem em ${escape(route.name)}</h2><p>${stateSummary} ${insightSentence}</p>${stateEditorial ? `<p>${escape(stateEditorial.focus)}</p><p>${escape(stateEditorial.guide)}</p>` : '<p>Os totais e formatos descrevem somente as fichas presentes neste diretório; não são um levantamento completo do dial nem uma medição de audiência. A frequência ajuda a identificar uma estação, mas a programação e a disponibilidade do áudio devem ser confirmadas nos canais oficiais de cada emissora.</p>'}<p><a href="/sobre.html#metodologia">Conheça os critérios de organização do catálogo</a>.</p></section>`
     : ''
   const isGenre = route.label === 'gênero'
   const genreDescription = isGenre ? GENRE_DESCRIPTIONS[route.genreKey] : null
@@ -247,7 +249,7 @@ for (const route of taxonomyRoutes) {
   const cityIsEditoriallyReady = !isCity || (route.state && isCityEditorialReady(slugify(route.state), slugify(route.name)))
   const citySections = cityEditorial?.sections?.map((section) => `<section><h3>${escape(section.title)}</h3>${section.paragraphs.map((paragraph) => `<p>${escape(paragraph)}</p>`).join('')}</section>`).join('') || ''
   const cityEditorialSection = cityEditorial && citySummary
-    ? `<section><p>Leitura do catálogo</p><h2>${escape(cityEditorial.title)}</h2><p>${escape(cityEditorial.introduction)}</p><p>Há <strong>${citySummary.count} rádios cadastradas</strong> nesta cidade. Os formatos mais presentes são ${escape(citySummary.topFormats.join(', '))}.</p><p>Os números e formatos desta seção são calculados a partir do catálogo; a programação ao vivo pode mudar e deve ser confirmada na fonte oficial da emissora.</p>${citySections}${cityEditorial.sources?.length ? `<h3>Fontes oficiais consultadas</h3><ul>${cityEditorial.sources.map((source) => `<li><a href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul>` : ''}</section>`
+    ? `<section><p>Leitura do catálogo</p><h2>${escape(cityEditorial.title)}</h2><p>${escape(cityEditorial.introduction)}</p><p>Há <strong>${citySummary.count} rádios cadastradas</strong> nesta cidade. Os formatos mais presentes são ${escape(citySummary.topFormats.join(', '))}.</p><p>Os números e formatos desta seção são calculados a partir do catálogo; a programação ao vivo pode mudar e deve ser confirmada na fonte oficial da emissora.</p>${citySections}${route.state ? `<p><a href="/${slugify(route.state)}">Ver todas as rádios de ${escape(route.state)}</a></p>` : ''}${cityEditorial.sources?.length ? `<h3>Fontes oficiais consultadas</h3><ul>${cityEditorial.sources.map((source) => `<li><a href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul>` : ''}</section>`
     : ''
   directRoutes.push({ path: route.path, title, description, noindex: !cityIsEditoriallyReady || (isState && !isIndexableListing(route.items)), content: `<main>${breadcrumbNav(breadcrumbItems)}<h1>Rádios ${isState ? `${article} ${escape(route.name)}` : `de ${escape(route.name)}`} ao vivo${isCity ? ' — ouça FM grátis' : ''}</h1><p>${intro}</p>${radioList(route.items)}${stateEditorialSection}<h2>${copyHeading}</h2><p>${copyText}</p>${insightSentence && !isState ? `<p>${insightSentence}</p>` : ''}${cityEditorialSection}${locationSection}</main>`, schemas: [organization, website, breadcrumbSchema(breadcrumbItems), { '@type': 'ItemList', numberOfItems: route.items.length, itemListElement: route.items.map((radio, index) => ({ '@type': 'ListItem', position: index + 1, name: radio.name, url: `${SITE}/${radio.path}` })) }] })
 }

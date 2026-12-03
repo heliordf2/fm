@@ -405,7 +405,9 @@ export function describeCityInsight(radios) {
   const frequencies = []
   for (const radio of radios) {
     radio.genreLabels.forEach((label) => genreCounts.set(label, (genreCounts.get(label) || 0) + 1))
-    const value = parseFloat(radio.frequency)
+    // Keep AM/OM values in kHz out of an FM range reported in MHz.
+    const match = radio.frequency?.match(/^(\d+(?:\.\d+)?)\s*MHz$/i)
+    const value = match ? Number(match[1]) : Number.NaN
     if (!Number.isNaN(value)) frequencies.push(value)
   }
   const topGenres = [...genreCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([label]) => label)
