@@ -14,6 +14,17 @@
     <meta name="description" content="Ouça rádio FM online grátis e ao vivo. Encontre estações brasileiras e internacionais por nome, cidade ou gênero e salve suas rádios favoritas." />
     <meta name="theme-color" content="#4c1d95" />
     <meta name="robots" content="index,follow" />
+    <script>
+      const searchParams = new URLSearchParams(window.location.search)
+      if (searchParams.has('q') || searchParams.has('radio')) {
+        document.querySelector('meta[name="robots"]').content = 'noindex,follow'
+      }
+    </script>
+    <script>
+      if (new URLSearchParams(window.location.search).get('q')?.trim()) {
+        document.querySelector('meta[name="robots"]').content = 'noindex,follow'
+      }
+    </script>
     <meta name="google-adsense-account" content="ca-pub-5779366115279719" />
     <meta property="og:title" content="Rádio FM Online — Ouça rádios ao vivo grátis" />
     <meta property="og:description" content="Ouça rádios FM ao vivo grátis, encontre estações por nome, cidade ou gênero e salve suas favoritas." />

@@ -57,3 +57,22 @@ Mantenha `DATABASE_URL` e `ANALYTICS_SALT` neste projeto. Se a instalação aind
 
 A mensagem de estatísticas fica habilitada por padrão. Defina VITE_PRIVACY_MESSAGE_ENABLED=false no .env ou ambiente de build para ocultar a mensagem e habilitar coleta automática por Google Analytics, Vercel Analytics e medição própria. Nesse modo não há recusa no site. A configuração é aplicada no build; gere e publique novamente para refletir a alteração.
 
+
+
+## Varredura de reprodução com Playwright
+
+O teste abre a home no Chromium, busca cada rádio ativa, aciona o player e procura a mensagem de falha, erros de mídia e o evento de início da reprodução. Ele executa uma emissora por vez, para o player entre as tentativas e gera `test-results/radio-playback-report.json`. O comando falha se alguma estação não começar a tocar ou não aparecer na busca.
+
+```bash
+npm run test:playwright
+```
+
+A primeira execução pode exigir a instalação do navegador: `npx playwright install chromium`. O teste percorre todo o catálogo ativo por padrão. Para uma verificação curta, informe IDs separados por vírgula; para reduzir ou aumentar a janela de reprodução por rádio, defina `RADIO_PLAYBACK_TIMEOUT_MS` (8.000 ms por padrão).
+
+PowerShell:
+
+```powershell
+$env:RADIO_IDS = 'jovem-pan-sp,mega-94-fm-campo-grande'
+npm run test:playwright
+Remove-Item Env:RADIO_IDS
+```

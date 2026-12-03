@@ -148,6 +148,7 @@ export function normalizeRadio(radio) {
     streamUrl: radio.streamUrl,
     isAvailable: radio.isAvailable !== false,
     replacementUrl: radio.replacementUrl,
+    replacementName: radio.replacementName,
     websiteUrl: radio.websiteUrl || (radio.domain ? `https://${radio.domain}` : undefined),
     logoUrl: radio.logo || undefined,
     logo: radio.logo || undefined,

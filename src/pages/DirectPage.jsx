@@ -17,7 +17,7 @@ import { useTheme } from '../hooks/useTheme.js'
 import { usePwaInstall } from '../hooks/usePwaInstall.js'
 import { useFavorites } from '../hooks/useFavorites.js'
 import { useHiddenRadios } from '../hooks/useHiddenRadios.js'
-import { CATALOG_REVIEWED_AT, GENRE_DESCRIPTIONS, GENRE_LABELS, describeCityInsight, describeFrequency, describeGenre, describeHowToListen, describeLocation, describeStationProfile, getAllRadios, getEditorialProfile, getIndexableCities, getIndexableStates, getLocationBreakdown, getRadioByPath, getRadioMetaDescription, getRadioPageTitle, getRadiosByCity, getRadiosByGenre, getRelatedRadios, getStateArticle, isIndexableListing, slugify } from '../data/radioRepository.js'
+import { CATALOG_REVIEWED_AT, GENRE_DESCRIPTIONS, GENRE_LABELS, describeCityInsight, describeFrequency, describeGenre, describeHowToListen, describeLocation, describeStationProfile, getAllRadios, getEditorialProfile, getIndexableCitiesWithState, getIndexableStates, getLocationBreakdown, getRadioByPath, getRadioMetaDescription, getRadioPageTitle, getRadiosByCity, getRadiosByGenre, getRelatedRadios, getStateArticle, isIndexableListing, slugify } from '../data/radioRepository.js'
 import { faqItems } from '../data/faq.js'
 import { guideFaqItems } from '../data/guideFaq.js'
 import { BRAZIL_STATES, ROADMAP_GAPS } from '../data/roadmap.js'
@@ -135,7 +135,7 @@ function RadioPage({ radio, player, favorites, hiddenState }) {
   const description = getRadioMetaDescription(radio)
   const citySlug = radio.city ? slugify(radio.city) : null
   const stateSlug = radio.state ? slugify(radio.state) : null
-  const hasCityPage = Boolean(citySlug && getIndexableCities().some((city) => city.slug === citySlug))
+  const hasCityPage = Boolean(citySlug && stateSlug && getIndexableCitiesWithState().some((city) => city.slug === citySlug && city.stateSlug === stateSlug && isCityEditorialReady(city.stateSlug, city.slug)))
   const hasStatePage = Boolean(stateSlug && getIndexableStates().some((state) => state.slug === stateSlug))
   const stateArticle = radio.state ? getStateArticle(radio.state) : 'de'
   const sameCityStateName = Boolean(citySlug && stateSlug && citySlug === stateSlug)
@@ -229,6 +229,11 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
   const cityIsEditoriallyReady = !isCity || (config.state && isCityEditorialReady(slugify(config.state), slugify(config.name)))
   usePageSeo({ title, description, path, noindex: !cityIsEditoriallyReady || (isState && !isIndexableListing(radios)), schemas })
   const insight = (isCity || isState) ? describeCityInsight(radios) : null
+  const stateLocations = isState ? getLocationBreakdown(radios) : []
+  const stateTopCities = stateLocations.slice(0, 3).map((entry) => `${entry.city} (${entry.count})`)
+  const stateSummary = isState
+    ? `O catálogo reúne ${radios.length} fichas de emissoras associadas a ${stateLocations.length} ${stateLocations.length === 1 ? 'cidade' : 'cidades'} ${stateTopCities.length ? `; as cidades com mais registros são ${stateTopCities.join(', ')}` : ''}.`
+    : null
   const insightSentence = insight && (insight.rangeText || insight.genreText)
     ? [
         insight.rangeText && `O dial cadastrado ${isState ? `${article} ${config.name}` : `para ${config.name}`} vai de ${insight.rangeText}`,
@@ -246,10 +251,10 @@ function TaxonomyPage({ config, path, player, favorites, hiddenState }) {
   const isGenre = config.label === 'gênero'
   const genreDescription = isGenre ? GENRE_DESCRIPTIONS[config.genreKey] : null
   const locationBreakdown = (isState || isGenre) ? getLocationBreakdown(radios) : []
-  const indexableCitySlugs = (isState || isGenre) ? new Set(getIndexableCities().map((city) => city.slug)) : null
+  const indexableCitySlugs = (isState || isGenre) ? new Set(getIndexableCitiesWithState().filter((city) => isCityEditorialReady(city.stateSlug, city.slug)).map((city) => `${city.stateSlug}/${city.slug}`)) : null
   const locationHeading = isState ? `Cidades ${article} ${config.name}` : `${config.name} por cidade`
-  return <main className="direct-main"><Breadcrumb items={breadcrumbItems} /><header className="direct-intro"><p className="direct-kicker">{kicker}</p><h1>{h1}</h1><p>{description} A ordem não representa audiência nem popularidade.</p></header><DirectRadioGrid radios={radios} player={player} favorites={favorites} hiddenState={hiddenState} /><section className="direct-copy"><div><h2>{howToHeading}</h2><p>{howToText}</p>{insightSentence && <p>{insightSentence}</p>}</div></section>{cityEditorial && cityCatalogSummary && <section className="direct-city-editorial"><p className="direct-kicker">Leitura do catálogo</p><h2>{cityEditorial.title}</h2><p>{cityEditorial.introduction}</p><p>Há <strong>{cityCatalogSummary.count} rádios cadastradas</strong> nesta cidade. Os formatos mais presentes são {cityCatalogSummary.topFormats.join(', ')}.</p><p>Os números e formatos desta seção são calculados a partir do catálogo; a programação ao vivo pode mudar e deve ser confirmada na fonte oficial da emissora.</p>{cityEditorial.sections?.map((section) => <section key={section.title} className="direct-city-editorial__section"><h3>{section.title}</h3>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}{cityEditorial.sources?.length > 0 && <aside className="direct-editorial-sources"><h3>Fontes oficiais consultadas</h3><ul>{cityEditorial.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}</section>}{locationBreakdown.length > 0 && <section className="direct-article"><h2>{locationHeading}</h2>{genreDescription && <p>{genreDescription}</p>}<ul>{locationBreakdown.map((entry) => {
-    const hasPage = entry.citySlug && entry.stateSlug && indexableCitySlugs.has(entry.citySlug)
+  return <main className="direct-main"><Breadcrumb items={breadcrumbItems} /><header className="direct-intro"><p className="direct-kicker">{kicker}</p><h1>{h1}</h1><p>{description} A ordem não representa audiência nem popularidade.</p></header><DirectRadioGrid radios={radios} player={player} favorites={favorites} hiddenState={hiddenState} />{isState && <section className="direct-city-editorial"><p className="direct-kicker">Leitura do catálogo</p><h2>Como as emissoras aparecem em {config.name}</h2><p>{stateSummary} {insightSentence}</p><p>Os totais e formatos descrevem somente as fichas presentes neste diretório; não são um levantamento completo do dial nem uma medição de audiência. A frequência ajuda a identificar uma estação, mas a programação e a disponibilidade do áudio devem ser confirmadas nos canais oficiais de cada emissora.</p><p><a href="/sobre.html#metodologia">Conheça os critérios de organização do catálogo</a>.</p></section>}<section className="direct-copy"><div><h2>{howToHeading}</h2><p>{howToText}</p>{insightSentence && !isState && <p>{insightSentence}</p>}</div></section>{cityEditorial && cityCatalogSummary && <section className="direct-city-editorial"><p className="direct-kicker">Leitura do catálogo</p><h2>{cityEditorial.title}</h2><p>{cityEditorial.introduction}</p><p>Há <strong>{cityCatalogSummary.count} rádios cadastradas</strong> nesta cidade. Os formatos mais presentes são {cityCatalogSummary.topFormats.join(', ')}.</p><p>Os números e formatos desta seção são calculados a partir do catálogo; a programação ao vivo pode mudar e deve ser confirmada na fonte oficial da emissora.</p>{cityEditorial.sections?.map((section) => <section key={section.title} className="direct-city-editorial__section"><h3>{section.title}</h3>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}{cityEditorial.sources?.length > 0 && <aside className="direct-editorial-sources"><h3>Fontes oficiais consultadas</h3><ul>{cityEditorial.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}</section>}{locationBreakdown.length > 0 && <section className="direct-article"><h2>{locationHeading}</h2>{genreDescription && <p>{genreDescription}</p>}<ul>{locationBreakdown.map((entry) => {
+    const hasPage = entry.citySlug && entry.stateSlug && indexableCitySlugs.has(`${entry.stateSlug}/${entry.citySlug}`)
     const label = `${entry.city}${isGenre && entry.state ? ` (${entry.state})` : ''} — ${entry.count} rádio${entry.count !== 1 ? 's' : ''}`
     return <li key={`${entry.city}-${entry.state}`}>{hasPage ? <a href={`/${entry.stateSlug}/${entry.citySlug}`}>{label}</a> : label}</li>
   })}</ul></section>}</main>
@@ -461,6 +466,11 @@ function GuidePage() {
 
         <h2>Dúvidas frequentes sobre o site</h2>
         {faqItems.map((item) => <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+        <aside className="direct-editorial-sources"><h2>Referências</h2><ul>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio" target="_blank" rel="noopener noreferrer">MDN — áudio e fontes compatíveis no navegador</a></li>
+          <li><a href="https://informacoes.anatel.gov.br/legislacao/resolucoes/2026/2157-resolucao-789" target="_blank" rel="noopener noreferrer">Anatel — faixas e canalização de radiodifusão FM</a></li>
+          <li><a href="https://support.google.com/pixelphone/answer/2819524" target="_blank" rel="noopener noreferrer">Google Pixel — como verificar o uso de dados móveis</a></li>
+        </ul></aside>
         <GuideLibrary />
       </article>
       </div>

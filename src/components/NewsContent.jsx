@@ -4,7 +4,7 @@ import { NEWS_CHARTS, NEWS_CHART_NOTE } from '../data/newsCharts.js'
 
 export function NewsCharts() {
   return <section className="news-charts" aria-labelledby="charts-title">
-    <h2 id="charts-title">Quem está no topo no Brasil</h2>
+    <h2 id="charts-title">Arquivo de ranking: edição de 14/09/2026</h2>
     <p className="news-meta">{NEWS_CHART_NOTE}</p>
     <div className="news-charts__grid">{NEWS_CHARTS.map((chart) => <section className="news-chart" key={chart.id} aria-labelledby={chart.id}>
       <h3 id={chart.id}>{chart.title}</h3>
@@ -35,15 +35,15 @@ export default function NewsContent({ article }) {
         <p className="news-category">{article.category} · {article.period}</p>
         <h1>{article.title}</h1>
         <p className="news-lead">{article.description}</p>
-        <p className="news-meta">Por Rádio FM Online · Publicado em <time dateTime={NEWS_DATE}>{newsDateLabel(NEWS_DATE)}</time></p>
+        <p className="news-meta">Por Rádio FM Online · Publicado em <time dateTime={article.publishedOn || NEWS_DATE}>{newsDateLabel(article.publishedOn || NEWS_DATE)}</time></p>
       </header>
       {article.sections.map((section) => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{section.items && <ul>{section.items.map((item) => <li key={item}>{item}</li>)}</ul>}</section>)}
-      <aside className="news-sources"><h2>Fontes consultadas</h2><p>Consulta em {newsDateLabel(NEWS_DATE)}.</p><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer" target="_blank">{source.label}</a></li>)}</ul></aside>
+      <aside className="news-sources"><h2>Fontes consultadas</h2><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} rel="noopener noreferrer" target="_blank">{source.label}</a></li>)}</ul></aside>
       <p><a href={article.related.url}>{article.related.label}</a>. A programação ao vivo é definida por cada emissora; não é possível escolher uma faixa pelo player.</p>
       <p className="news-editorial">{NEWS_EDITORIAL}</p>
       <a href="/novidades">← Todas as novidades</a>
     </article> : <>
-      <header className="news-heading"><p className="news-category">Música, artistas e rádio</p><h1>Novidades para ampliar sua escuta</h1><p className="news-lead">{NEWS_DESCRIPTION}</p><p className="news-meta">Primeira seleção · {newsDateLabel(NEWS_DATE)} · Acontecimentos de junho a setembro de 2026</p></header>
+      <header className="news-heading"><p className="news-category">Música, artistas e rádio</p><h1>Novidades para ampliar sua escuta</h1><p className="news-lead">{NEWS_DESCRIPTION}</p><p className="news-meta">Matérias com datas e fontes identificadas</p></header>
       <NewsCharts />
       <h2 className="news-stories-title">Matérias e contexto</h2>
       <NewsCards />

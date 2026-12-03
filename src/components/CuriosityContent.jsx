@@ -12,7 +12,7 @@ export default function CuriosityContent({ article }) {
       <header><p className="news-category">{article.category}</p><h1>{article.title}</h1><p className="news-lead">{article.description}</p><p className="news-meta">Por Rádio FM Online · Publicado em <time dateTime={CURIOSITY_DATE}>22/09/2026</time></p></header>
       <nav aria-label="Nesta matéria"><ul>{article.sections.map((section, index) => <li key={section.title}><a href={`#secao-${index + 1}`}>{section.title}</a></li>)}</ul></nav>
       {article.sections.map((section, index) => <section id={`secao-${index + 1}`} key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{section.orderedItems && <ol>{section.orderedItems.map((item) => <li key={item}>{item}</li>)}</ol>}</section>)}
-      <aside className="news-sources"><h2>Fontes e critérios</h2><p>Referências consultadas em 22/09/2026. Os recortes históricos estão indicados no texto.</p><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>
+      <aside className="news-sources"><h2>Fontes e critérios</h2><p>Os recortes históricos estão indicados no texto; a data de publicação identifica esta versão do artigo.</p><ul>{article.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>
       <p><a href={article.related.url}>{article.related.label}</a></p>
       <p className="news-editorial">{CURIOSITY_EDITORIAL} <a href="https://wa.me/5511974004755">Solicitar correção</a>.</p>
       <a href="/curiosidades">← Todas as curiosidades</a>

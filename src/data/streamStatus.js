@@ -1,5 +1,5 @@
 // Gerado por `npm run check:streams`. Não editar manualmente — rode o script para atualizar.
-export const STREAM_STATUS_CHECKED_AT = '2026-10-01T16:35:29.515Z'
+export const STREAM_STATUS_CHECKED_AT = '2026-11-20T22:30:24.888Z'
 
 export const STREAM_STATUS = {
   "jovem-pan-sp": {
@@ -243,9 +243,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "mixfm-poa": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 404,
+    "error": "HTTP 404"
   },
   "salvador-fm": {
     "ok": true,
@@ -893,9 +893,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "93-fm-mossoro": {
-    "ok": false,
-    "httpStatus": 404,
-    "error": "HTTP 404"
+    "ok": true,
+    "httpStatus": 200,
+    "error": null
   },
   "onda-sul-fm-vilhena": {
     "ok": true,

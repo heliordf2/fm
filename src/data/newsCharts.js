@@ -1,6 +1,6 @@
 // Retrato da edição consultada em 22/09/2026; atualizar a edição e os dois rankings juntos.
 export const NEWS_CHART_EDITION = '2026-09-14'
-export const NEWS_CHART_NOTE = 'Brasil · streaming · edição de 14/09/2026. Dez primeiras posições dos charts da Billboard Brasil, com dados da Luminate. Consulta em 22/09/2026; atualização manual. Este é um recorte semanal, não um acumulado dos últimos meses ou de execução em rádio.'
+export const NEWS_CHART_NOTE = 'Arquivo editorial · Brasil · streaming · edição de 14/09/2026. Este retrato semanal dos charts da Billboard Brasil usa dados da Luminate e não representa o ranking atual, um acumulado dos últimos meses ou execução em rádio. Consulte a edição mais recente no site da Billboard Brasil.'
 export const NEWS_CHARTS = [
   {
     id: 'top-artistas', title: 'Top 10 artistas',

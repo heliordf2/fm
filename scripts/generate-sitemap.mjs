@@ -14,6 +14,7 @@ const urls = [
   '/novidades',
   ...NEWS_ARTICLES.map(newsPath),
   '/sobre.html',
+  '/contato',
   '/privacy-policy.html',
   '/terms.html',
   '/direitos-autorais.html',

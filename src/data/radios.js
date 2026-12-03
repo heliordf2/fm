@@ -271,6 +271,7 @@ export const radios = [
     verificationUrl: 'https://tudoradio.com/atualizacoes/eldorado-fm-107-9-estreia-oficialmente-em-sao-paulo-e-substitui-a-tropical-fm',
     isAvailable: false,
     replacementUrl: 'https://radioeldorado.com.br/',
+    replacementName: 'Rádio Eldorado — 107,9 MHz',
     logo: '/logos/tropical-fm-sp.png?v=2',
     logoFallbacks: ['https://www.google.com/s2/favicons?domain=radiotropicalfm.com&sz=128'],
     streamUrl: 'https://ice.fabricahost.com.br/tropicalfmsp',
@@ -630,7 +631,7 @@ export const radios = [
     color: '#06d6a0',
     logo: '/logos/clube-fm-curitiba.jpg?v=1',
     logoFallbacks: ['https://img.radios.com.br/radio/xl/radio11734_1751375591.jpg'],
-    streamUrl: 'https://8241.brasilstream.com.br/stream',
+    streamUrl: 'https://playerservices.streamtheworld.com/api/livestream-redirect/98FM_CWBAAC.aac?dist=RadiosNet',
   },
   {
     id: 'transamerica-curitiba',
@@ -968,11 +969,15 @@ export const radios = [
     id: 'sulamerica-paradiso-rj',
     name: 'SulAmérica Paradiso',
     shortName: 'SP',
-    catalogNote: 'Cadastro histórico em revisão. A antiga referência de 95,7 MHz não identifica esta rádio atualmente: a Novo Tempo informa operar nessa frequência no Rio de Janeiro. A transmissão atual da SulAmérica Paradiso não foi confirmada.',
-    verificationUrl: 'https://www.novotempo.com/rio-de-janeiro-recebe-o-sinal-da-radio-novo-tempo-a-voz-da-esperanca-na-957-fm/',
+    frequency: '95.7 MHz (até 31/03/2025)',
+    catalogNote: 'Registro histórico: a marca SulAmérica Paradiso deixou os 95,7 MHz, que passaram a transmitir a Rádio Novo Tempo. A programação Paradiso continuou como NovaParadiso FM em 89,5 MHz. O stream antigo cadastrado para esta ficha responde HTTP 503.',
+    isAvailable: false,
+    replacementUrl: 'https://novaparadiso.com/',
+    replacementName: 'NovaParadiso FM — 89,5 MHz',
     city: 'Rio de Janeiro',
     genre: 'adulto',
     color: '#2ec4b6',
+    domain: 'novaparadiso.com',
     streamUrl: 'https://stream.zeno.fm/98vwkzmhakhvv',
   },
   {
@@ -1415,7 +1420,7 @@ export const radios = [
     color: '#0d9488',
     domain: 'radioexecutiva.com.br',
     logoFallbacks: ['https://img.radios.com.br/radio/xl/radio13139_1583257977.jpg'],
-    streamUrl: 'https://live.ojc.com.br/c2f4/myStream.m3u8',
+    streamUrl: 'https://live.ojc.com.br/c2f4/myStream/playlist',
   },
   {
     id: 'vinha-fm-goiania',
@@ -1453,7 +1458,7 @@ export const radios = [
     color: '#0077b6',
     domain: 'verdinha.verdesmares.com.br',
     logoFallbacks: ['https://img.radios.com.br/radio/xl/radio14216_1785176722.png'],
-    streamUrl: 'https://5a1c76baf08c0.streamlock.net/z18-live/stream/playlist.m3u8',
+    streamUrl: 'https://jvcs2dtro0.zoeweb.tv/z18-live/stream/playlist.m3u8',
   },
   {
     id: 'canaa-fm-fortaleza',
@@ -1687,7 +1692,7 @@ export const radios = [
     genre: 'news',
     color: '#9b5de5',
     domain: 'diarioarapiraca.com.br',
-    streamUrl: 'https://www.appradio.app:8182/live',
+    streamUrl: 'https://virtues.live:8308/stream',
   },
   {
     id: 'pajucara-fm-maceio',
@@ -1709,7 +1714,7 @@ export const radios = [
     genre: 'popular',
     color: '#ff7696',
     domain: 'gazetaweb.com',
-    streamUrl: 'https://www.appradio.app:8032/live',
+    streamUrl: 'https://virtues.live:8204/stream',
   },
   {
     id: 'radio-difusora-maceio',
@@ -1884,7 +1889,7 @@ export const radios = [
     genre: 'popular',
     color: '#e9c46a',
     domain: 'mega94.com.br',
-    streamUrl: 'https://paineldj5.com.br:20021/stream',
+    streamUrl: 'https://play.audiopromax.com/listen/mega94cg/live',
   },
   {
     id: 'fm-cidade-97-campo-grande',
@@ -2192,7 +2197,7 @@ export const radios = [
     genre: 'gospel',
     color: '#f77f00',
     domain: '93umshowderadio.com.br',
-    streamUrl: 'https://streaming.livespanel.com:20937/93fm',
+    streamUrl: 'https://a.cdni.live/93fmresistencia/93fmresistencia/playlist.m3u8',
   },
   {
     id: 'onda-sul-fm-vilhena',

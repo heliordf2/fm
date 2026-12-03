@@ -1,6 +1,9 @@
 export const GUIDE_ARTICLES = {
   "/guia/frequencias-de-radio-fm": {
     "title": "Como identificar uma rádio pela frequência FM",
+    "sources": [
+      { "label": "Anatel — Resolução nº 789/2026 e faixas de radiodifusão FM", "url": "https://informacoes.anatel.gov.br/legislacao/resolucoes/2026/2157-resolucao-789" }
+    ],
     "description": "Entenda como usar frequência, nome e cidade para identificar corretamente uma rádio FM.",
     "lead": "A frequência é uma pista útil para encontrar uma emissora, mas não identifica uma rádio sozinha. O mesmo número pode aparecer em cidades diferentes, por isso a conferência do nome e da localidade evita enganos.",
     "sections": [
@@ -36,6 +39,10 @@ export const GUIDE_ARTICLES = {
   },
   "/guia/por-que-radio-online-sai-do-ar": {
     "title": "Por que uma rádio online pode sair do ar?",
+    "sources": [
+      { "label": "Icecast — componentes de um serviço de streaming", "url": "https://icecast.org/docs/icecast-latest/basic_setup/" },
+      { "label": "MDN — compatibilidade e fontes do elemento de áudio", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio" }
+    ],
     "description": "Saiba por que streams de rádio ficam indisponíveis e o que verificar antes de concluir que uma emissora encerrou a transmissão.",
     "lead": "Uma transmissão online depende da infraestrutura da emissora e do fornecedor de streaming. Quando o player não inicia, isso não significa necessariamente que a rádio deixou de existir ou que o problema está no seu aparelho.",
     "sections": [
@@ -71,6 +78,10 @@ export const GUIDE_ARTICLES = {
   },
   "/guia/como-escolher-radio-online": {
     "title": "Como escolher uma rádio online para ouvir",
+    "sources": [
+      { "label": "Rádio FM Online — critérios de organização do catálogo", "url": "https://radiofmonline.com.br/sobre.html#metodologia" },
+      { "label": "Ministério das Comunicações — informações sobre rádio", "url": "https://www.gov.br/secom/pt-br/assuntos/publicidade/meios/radio" }
+    ],
     "description": "Use cidade, gênero, frequência e informações da emissora para encontrar uma rádio online adequada ao que você procura.",
     "lead": "Escolher uma rádio online fica mais simples quando você parte do que quer ouvir: uma cidade específica, um estilo musical, notícias ou uma emissora que já conhece. O catálogo organiza esses caminhos para tornar a busca mais objetiva.",
     "sections": [
@@ -106,6 +117,10 @@ export const GUIDE_ARTICLES = {
   },
   "/guia/consumo-de-dados-radio-online": {
     "title": "Quanto de internet a rádio online consome?",
+    "sources": [
+      { "label": "Google Pixel — verificar o uso de dados móveis", "url": "https://support.google.com/pixelphone/answer/2819524" },
+      { "label": "Apple — consultar e gerenciar dados celulares", "url": "https://support.apple.com/en-us/109323" }
+    ],
     "description": "Estime o consumo por hora e por mês, entenda a taxa do áudio e planeje sua escuta com uma calculadora de dados.",
     "lead": "O consumo depende principalmente da taxa do áudio e do tempo de escuta. Uma transmissão hipotética de 128 kbps usa aproximadamente 57,6 MB por hora só de áudio. Esse número é uma estimativa matemática, não uma medição das rádios do catálogo.",
     "calculator": true,
@@ -194,6 +209,11 @@ export const GUIDE_ARTICLES = {
   },
   "/guia/fm-online-ou-radio-tradicional": {
     "title": "Rádio online, FM e podcast: qual usar em cada situação?",
+    "sources": [
+      { "label": "Anatel — regulamentação das faixas de radiodifusão FM", "url": "https://informacoes.anatel.gov.br/legislacao/resolucoes/2026/2157-resolucao-789" },
+      { "label": "MDN — áudio transmitido em páginas web", "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/audio" },
+      { "label": "Ministério das Comunicações — informações sobre rádio", "url": "https://www.gov.br/secom/pt-br/assuntos/publicidade/meios/radio" }
+    ],
     "description": "Compare internet, sintonia, programação ao vivo e reprodução sob demanda para escolher como ouvir.",
     "lead": "O site reproduz streams pela internet. A frequência exibida ajuda a identificar a emissora, mas não transforma o navegador em um receptor FM. Entender essa diferença evita esperar escuta offline de um player online.",
     "sections": [

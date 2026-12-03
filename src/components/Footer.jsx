@@ -20,11 +20,12 @@ export default function Footer() {
         <a href="/guia/como-ouvir-radio-online">Guia</a>
         <a href="/sobre.html">Sobre</a>
         <a href="/sobre.html#metodologia">Metodologia</a>
-        <a href="/privacy-policy.html">Privacidade</a>
+        <a href="/privacidade">Privacidade</a>
         <button type="button" className="privacy-settings-button" onClick={openPrivacySettings}>Preferências de privacidade</button>
-        <a href="/terms.html">Termos</a>
-        <a href="/direitos-autorais.html">Direitos autorais</a>
-        <a href="https://wa.me/5511974004755?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20sobre%20o%20R%C3%A1dio%20FM%20Online." target="_blank" rel="noopener noreferrer">Contato</a>
+        <a href="/termos">Termos</a>
+        <a href="/direitos-autorais">Direitos autorais</a>
+        <a href="/contato">Contato</a>
+        <a href="mailto:heliordf@hotmail.com">E-mail</a>
       </div>
     </footer>
   )

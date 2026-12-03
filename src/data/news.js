@@ -1,8 +1,34 @@
 export const NEWS_DESCRIPTION = 'Novidades sobre rádios, lançamentos e artistas, com fontes oficiais e contexto para descobrir música.'
 export const NEWS_DATE = '2026-09-22'
-export const NEWS_EDITORIAL = 'Seleção do Rádio FM Online com apoio de IA na pesquisa e redação. As fontes estão identificadas em cada matéria. Comunicados de gravadoras são tratados como anúncios; comentários de escuta são sugestões editoriais. Não medimos execução musical das emissoras.'
+export const NEWS_EDITORIAL = 'As matérias identificam as fontes consultadas e distinguem fatos atribuídos às fontes de comentários editoriais. Comunicados de gravadoras são tratados como informações divulgadas pelas próprias empresas; não medimos execução musical das emissoras. Envie correções pelo canal de contato.'
 
 export const NEWS_ARTICLES = [
+  {
+    slug: 'retrospectiva-spotify-brasil-2026',
+    category: 'Rankings e dados',
+    period: 'Retrospectiva publicada em dezembro de 2026',
+    title: 'Retrospectiva Spotify 2026: como ler os rankings brasileiros',
+    description: 'A retrospectiva anual do Spotify reúne rankings do Brasil e do mundo; entenda o recorte e por que streaming não mede execução em rádio.',
+    publishedOn: '2026-12-02',
+    sections: [
+      { title: 'O que a retrospectiva apresenta', paragraphs: [
+        'Em 2 de dezembro de 2026, o Spotify publicou sua retrospectiva anual com listas de artistas, músicas, álbuns, podcasts e audiolivros mais ouvidos. A página separa os rankings brasileiros dos globais e identifica cada categoria, permitindo consultar o recorte sem misturar resultados de mercados diferentes.',
+        'No ranking brasileiro de artistas, MC Ryan SP aparece em primeiro lugar, seguido por Henrique & Juliano e Panda. Na lista de músicas, “Eu Te Seguro – Ao Vivo”, de Panda, ocupa a primeira posição. Esses dados descrevem a seleção anual divulgada pelo Spotify, não uma preferência universal nem a programação das emissoras.'
+      ] },
+      { title: 'Streaming e rádio respondem a perguntas diferentes', paragraphs: [
+        'A retrospectiva organiza dados de escuta dentro do serviço e do período definido pela plataforma. Uma rádio, por sua vez, transmite uma programação escolhida pela emissora, que pode incluir músicas, jornalismo, entrevistas e outros formatos. As listas não permitem concluir quantas vezes uma faixa tocou no rádio.',
+        'Para comparar rankings, confira sempre plataforma, território, período e categoria. A posição anual também não informa sozinha quando uma música foi lançada, se continua em alta nesta semana ou como foi recebida por ouvintes de outros serviços.'
+      ] },
+      { title: 'Como usar a lista para descobrir música', paragraphs: [
+        'Use os nomes como ponto de partida: escolha um artista, procure os créditos e explore o álbum ou as colaborações relacionadas. Se quiser ouvir programação contínua, navegue pelas rádios do catálogo; cada emissora define a própria grade, e o player não promete executar uma faixa específica.',
+        'Os rankings citados nesta matéria são o recorte publicado pelo Spotify em 2 de dezembro de 2026. Para consultar todas as categorias e a metodologia disponibilizada pela plataforma, acesse a retrospectiva original.'
+      ] }
+    ],
+    sources: [
+      { label: 'Spotify Newsroom — retrospectiva 2026 e rankings do Brasil', url: 'https://newsroom.spotify.com/2026-12-02/2026-retrospectiva-top-artistas-musicas-albuns-podcasts-audiolivros/' }
+    ],
+    related: { label: 'Explorar rádios brasileiras no catálogo', url: '/' }
+  },
   {
     slug: 'paula-fernandes-simone-mendes-circo',
     category: 'Lançamentos',
@@ -182,5 +208,6 @@ export const NEWS_ARTICLES = [
 export const newsPath = (article) => `/novidades/${article.slug}`
 export const newsDateLabel = (date) => date.split('-').reverse().join('/')
 export function newsSchema(article) {
-  return { '@type': 'Article', headline: article.title, description: article.description, datePublished: NEWS_DATE, dateModified: NEWS_DATE, inLanguage: 'pt-BR', author: { '@type': 'Organization', name: 'Rádio FM Online', url: 'https://radiofmonline.com.br/sobre.html' }, mainEntityOfPage: `https://radiofmonline.com.br${newsPath(article)}`, citation: article.sources.map((source) => source.url) }
+  const publishedOn = article.publishedOn || NEWS_DATE
+  return { '@type': 'Article', headline: article.title, description: article.description, datePublished: publishedOn, dateModified: publishedOn, inLanguage: 'pt-BR', author: { '@type': 'Organization', name: 'Rádio FM Online', url: 'https://radiofmonline.com.br/sobre.html' }, mainEntityOfPage: `https://radiofmonline.com.br${newsPath(article)}`, citation: article.sources.map((source) => source.url) }
 }

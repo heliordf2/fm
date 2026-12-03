@@ -1,6 +1,6 @@
 export const CURIOSITY_DATE = '2026-09-22'
 export const CURIOSITY_DESCRIPTION = 'Entenda instrumentos, histórias do rádio, recordes de shows e rankings musicais com fontes e critérios de comparação.'
-export const CURIOSITY_EDITORIAL = 'Textos preparados com apoio de inteligência artificial e baseados nas referências indicadas. A seleção e as explicações são do Rádio FM Online; não constituem entrevistas ou apuração presencial. Rankings preservam o recorte e a data da fonte. Encontrou um erro? Envie a informação e sua referência pelo nosso canal de contato.'
+export const CURIOSITY_EDITORIAL = 'As matérias apresentam os critérios e as referências usados em cada tema. Rankings preservam o recorte, a unidade de comparação e a data informada pela fonte; não representam medições próprias do Rádio FM Online. Encontrou uma informação incorreta? Envie a correção e, se possível, a fonte pelo canal de contato.'
 export const curiosityPath = (article) => `/curiosidades/${article.slug}`
 export const CURIOSITIES = [
   {

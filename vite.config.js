@@ -15,11 +15,22 @@ function localAnalyticsApi(mode) {
   const handlers = {
     '/api/analytics': () => import('./api/analytics.js'),
     '/api/retired-analytics': () => import('./api/retired-analytics.js'),
+    '/api/radio-stream': () => import('./api/radio-stream.js'),
   }
 
   const install = (server) => {
     server.middlewares.use(async (request, response, next) => {
       const url = new URL(request.url || '/', 'http://localhost')
+      if (url.pathname === '/api/radio-stream') {
+        const { default: handler } = await import('./api/radio-stream.js')
+        response.status = (code) => { response.statusCode = code; return response }
+        response.json = (value) => {
+          response.setHeader('Content-Type', 'application/json; charset=utf-8')
+          response.end(JSON.stringify(value))
+        }
+        request.query = Object.fromEntries(url.searchParams)
+        return handler(request, response)
+      }
       const loadHandler = /^\/analytics(?:\/|$)/.test(url.pathname)
         ? handlers['/api/retired-analytics']
         : handlers[url.pathname]
