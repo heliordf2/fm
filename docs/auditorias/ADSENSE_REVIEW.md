@@ -1,4 +1,4 @@
-# Revisão do site para AdSense
+﻿# Revisão do site para AdSense
 
 ## Ajustes implementados — 01/10/2026
 
@@ -194,3 +194,4 @@ Não esperar um número mágico de dias ou publicar textos em massa para cumprir
 ## Validação e limites
 
 Build, lint e testes automatizados executados; resultados finais registrados em CONTENT_REVIEW.md. Auditoria local abrange os HTMLs gerados e os destinos internos, não disponibilidade de todos os links externos nem renderização de anúncios reais. Não houve navegador conectado para inspeção visual desktop/mobile, teste auditivo, Lighthouse ou conferência de Core Web Vitals. O teste de rede das 197 transmissões permaneceu desativado. Também não foram acessados AdSense, Search Console, banco de analytics ou configurações da conta Vercel. Nenhuma nova revisão foi solicitada e nenhum deploy foi realizado.
+
