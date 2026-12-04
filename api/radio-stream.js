@@ -1,3 +1,5 @@
+import { Buffer } from 'node:buffer'
+
 const STREAM_ORIGINS = {
   verdinha: {
     base: 'https://jvcs2dtro0.zoeweb.tv/z18-live/stream/',

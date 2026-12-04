@@ -92,7 +92,7 @@ export function useAudioPlayer() {
           destroyHls()
           setIsLoading(false)
           if (reconnectAttemptsRef.current < MAX_RECONNECT_ATTEMPTS) attemptReconnect()
-          else setError('NÃ£o foi possÃ­vel conectar Ã  transmissÃ£o. Tente novamente.')
+          else setError('Não foi possível conectar à transmissão. Tente novamente.')
         })
         hls.attachMedia(audio)
         return

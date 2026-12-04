@@ -1,7 +1,8 @@
 import { reportPrivacyChoice } from './privacyCounts.js'
 
 export const PRIVACY_KEY = 'fm-privacy-v1'
-export const PRIVACY_MESSAGE_ENABLED = import.meta.env?.VITE_PRIVACY_MESSAGE_ENABLED !== 'false'
+// Keep the statistics choice available: hiding it must never enable tracking.
+export const PRIVACY_MESSAGE_ENABLED = true
 const MAX_AGE = 180 * 24 * 60 * 60 * 1000
 let volatileChoice = null
 
@@ -21,7 +22,7 @@ export function getPrivacyChoice() {
 }
 
 export function isAnalyticsEnabled() {
-  return !PRIVACY_MESSAGE_ENABLED || getPrivacyChoice() === 'accepted'
+  return getPrivacyChoice() === 'accepted'
 }
 
 export function savePrivacyChoice(analytics) {

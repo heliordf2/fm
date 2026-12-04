@@ -36,14 +36,14 @@ function getInitialStateFilter() {
 }
 
 function App() {
-  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') || '')
-  const [category, setCategory] = useState('all')
-  const [stateFilter, setStateFilter] = useState(getInitialStateFilter)
-  const [sortBy, setSortBy] = useState('default')
   const requestedRadio = useMemo(() => {
     const radioPath = new URLSearchParams(window.location.search).get('radio')
     return radioPath ? getRadioByPath(radioPath) : null
   }, [])
+  const [search, setSearch] = useState(() => requestedRadio ? '' : new URLSearchParams(window.location.search).get('q') || '')
+  const [category, setCategory] = useState('all')
+  const [stateFilter, setStateFilter] = useState(() => requestedRadio?.state || getInitialStateFilter())
+  const [sortBy, setSortBy] = useState('default')
 
   const states = useMemo(
     () => [...new Set(Object.values(CITY_TO_STATE).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR')),
@@ -139,13 +139,6 @@ function App() {
   const resumeCurrentRadio = useCallback(() => {
     if (!isPlaying && currentRadio) play(currentRadio)
   }, [currentRadio, isPlaying, play])
-
-  useEffect(() => {
-    if (!requestedRadio) return
-    setSearch('')
-    setCategory('all')
-    setStateFilter(requestedRadio.state || 'all')
-  }, [requestedRadio])
 
   useMediaSession({
     radio: currentRadio,

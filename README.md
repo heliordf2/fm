@@ -2,14 +2,14 @@
 
 ## Privacidade e ativação de anúncios
 
-VITE_PRIVACY_MESSAGE_ENABLED controla a mensagem e o consentimento das estatísticas. Com true (padrão), Google Analytics, Vercel Analytics e medição própria só iniciam após o visitante permitir; a escolha pode ser revista no rodapé ou em /?privacy=1#privacy-settings. Com false, a mensagem fica oculta e as três ferramentas coletam métricas automaticamente, sem opção de recusa no site. Atualize a política de privacidade quando alterar essa configuração. Isso não substitui uma CMP certificada para publicidade.
+Google Analytics, Vercel Analytics e a medição própria só iniciam após o visitante permitir estatísticas; a opção de consentimento permanece disponível em Preferências de privacidade ou em /?privacy=1#privacy-settings. Essa escolha não controla publicidade e não substitui uma CMP certificada para anúncios nas regiões em que ela é exigida.
 
-Os anúncios ficam desativados por padrão (`VITE_ADSENSE_ENABLED=false`). A identificação da conta continua disponível pela meta tag e pelo `ads.txt`. Para ativar:
+O carregador JavaScript do AdSense é incluído na página inicial. Os espaços manuais estão sem IDs de bloco; anúncios automáticos, se habilitados, dependem das configurações da conta. O identificador do publisher também aparece na meta tag e em `ads.txt`. Antes de veicular anúncios, configure e valide as mensagens de consentimento no painel:
 
 1. No AdSense, abra **Privacidade e mensagens** e configure/publique a mensagem aplicável de regulamentações europeias, usando a CMP certificada do Google, para o site e os idiomas atendidos. Consulte a [documentação oficial](https://support.google.com/adsense/answer/13554116?hl=pt-BR).
 2. Verifique a mensagem publicada e os controles de aceitar, recusar e alterar a escolha. O banner local de estatísticas não concede consentimento para anúncios.
 3. Confira no painel os anúncios automáticos e exclusões: mantenha anúncios afastados dos controles de reprodução, busca e navegação. O projeto permite carregar AdSense somente na home; fichas, páginas de erro e demais rotas diretas ficam sem o carregador.
-4. Atualize a política de privacidade para refletir a configuração efetiva, defina `VITE_ADSENSE_ENABLED=true` no ambiente de build e publique um novo build. Essa variável não altera uma publicação já feita.
+4. Atualize a política de privacidade para refletir a configuração efetiva. Não há variável local para ligar ou desligar o carregador do AdSense; a veiculação de anúncios também depende da configuração da conta e dos IDs dos espaços manuais.
 5. Teste em celular e desktop as posições reais e a CMP para o público aplicável antes de solicitar nova revisão.
 
 Validação local: `npm run build`, `npm run audit:site`, `npm run lint` e `npm test`. Para checar e atualizar os streams: `npm run check:streams`. Se o Node no Windows não reconhecer certificados confiáveis do sistema, use `node --use-system-ca scripts/check-streams.mjs`; não desative a validação TLS. A checagem confirma resposta e início de dados de áudio, não substitui ouvir a emissora para confirmar sua identidade nem verifica permissão de uso comercial.
@@ -53,9 +53,9 @@ Este site mantém `/api/analytics` e a coleta das visitas e reproduções dos ou
 
 Mantenha `DATABASE_URL` e `ANALYTICS_SALT` neste projeto. Se a instalação ainda utiliza `PAINEL_PASS` como fallback do salt, preserve esse valor até configurar `ANALYTICS_SALT` com o mesmo valor, evitando trocar os identificadores de sessão.
 
-## Configura��o da mensagem de privacidade
+## Configuração da mensagem de privacidade
 
-A mensagem de estatísticas fica habilitada por padrão. Defina VITE_PRIVACY_MESSAGE_ENABLED=false no .env ou ambiente de build para ocultar a mensagem e habilitar coleta automática por Google Analytics, Vercel Analytics e medição própria. Nesse modo não há recusa no site. A configuração é aplicada no build; gere e publique novamente para refletir a alteração.
+O controle de estatísticas fica disponível no site. Sem consentimento afirmativo, Google Analytics, Vercel Analytics e a medição própria não iniciam. A escolha pode ser revista em Preferências de privacidade.
 
 
 
