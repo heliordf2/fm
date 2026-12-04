@@ -35,7 +35,7 @@ export default function PrivacyControls() {
     {isAnalyticsEnabled() && <ConsentedAnalytics />}
     {PRIVACY_MESSAGE_ENABLED && (choice === null || open) && <section className="privacy-controls" id="privacy-settings" aria-labelledby="privacy-title">
       <div><h2 id="privacy-title">Sua privacidade</h2>
-        <p>Podemos usar Google Analytics, Vercel Analytics e estatísticas próprias para entender visitas e reproduções. Você pode recusar e continuar ouvindo normalmente. Tema e favoritas ficam no seu aparelho. <a href="/privacy-policy.html">Saiba mais</a>.</p>
+        <p>Este controle trata das estatísticas de visitas e reproduções. Você pode recusá-las e continuar ouvindo normalmente. Favoritas, estações ocultas e histórico recente ficam no armazenamento local do aparelho. Preferências de anúncios são gerenciadas separadamente. <a href="/privacy-policy.html">Saiba mais</a>.</p>
         {choice && <p>Estatísticas: {choice === 'accepted' ? 'permitidas' : 'recusadas'}.</p>}
         <p>Registramos apenas a quantidade de aceites e recusas em um contador separado, sem identificar visitantes.</p>
       </div>

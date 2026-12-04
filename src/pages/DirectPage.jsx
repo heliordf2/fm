@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import { getGenreMetaDescription } from '../data/metaDescriptions.js'
 import Header from '../components/Header.jsx'
 import StationListeningDetails from '../components/StationListeningDetails.jsx'
@@ -17,9 +17,9 @@ import { useTheme } from '../hooks/useTheme.js'
 import { usePwaInstall } from '../hooks/usePwaInstall.js'
 import { useFavorites } from '../hooks/useFavorites.js'
 import { useHiddenRadios } from '../hooks/useHiddenRadios.js'
+import { useRecentRadios } from '../hooks/useRecentRadios.js'
 import { CATALOG_REVIEWED_AT, GENRE_DESCRIPTIONS, GENRE_LABELS, describeCityInsight, describeFrequency, describeGenre, describeHowToListen, describeLocation, describeStationProfile, getAllRadios, getEditorialProfile, getIndexableCitiesWithState, getIndexableStates, getLocationBreakdown, getRadioByPath, getRadioMetaDescription, getRadioPageTitle, getRadiosByCity, getRadiosByGenre, getRelatedRadios, getStateArticle, isIndexableListing, slugify } from '../data/radioRepository.js'
 import { faqItems } from '../data/faq.js'
-import { homeFaqItems } from '../data/homeFaq.js'
 import { guideFaqItems } from '../data/guideFaq.js'
 import { BRAZIL_STATES, ROADMAP_GAPS } from '../data/roadmap.js'
 import { STREAM_STATUS, STREAM_STATUS_CHECKED_AT } from '../data/streamStatus.js'
@@ -103,7 +103,7 @@ function breadcrumbSchema(items) {
   return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: item.label, item: `${SITE}${item.href}` })) }
 }
 
-function DirectRadioGrid({ radios, player, favorites, hiddenState }) {
+function DirectRadioGrid({ radios, player, favorites, hiddenState, onPlay }) {
   return (
     <div className="radio-grid">
       {radios.map((radio) => (
@@ -116,7 +116,7 @@ function DirectRadioGrid({ radios, player, favorites, hiddenState }) {
           isFavorite={favorites.isFavorite(radio.id)}
           isHidden={hiddenState.isHidden(radio.id)}
           showHidden={false}
-          onPlay={player.play}
+          onPlay={onPlay || player.play}
           onToggleFavorite={favorites.toggleFavorite}
           onHide={() => hiddenState.hideRadio(radio.id)}
           onUnhide={() => hiddenState.unhideRadio(radio.id)}
@@ -131,7 +131,7 @@ function Player({ player, sleep, favorites }) {
   return <PlayerBar radio={player.currentRadio} isPlaying={player.isPlaying} isLoading={player.isLoading} volume={player.volume} error={player.error} isFavorite={isFavorite} hasPrevious={false} hasNext={false} onPrevious={() => {}} onNext={() => {}} onTogglePlay={player.togglePlay} onStop={player.stop} onVolumeChange={player.setVolume} onToggleFavorite={() => player.currentRadio && favorites.toggleFavorite(player.currentRadio.id)} sleepMinutes={sleep.minutes} onSleepMinutesChange={sleep.setMinutes} sleepRemainingSeconds={sleep.remainingSeconds} isSleepActive={sleep.isActive} onSleepStart={sleep.startSleep} onSleepCancel={sleep.cancelSleep} />
 }
 
-function RadioPage({ radio, player, favorites, hiddenState }) {
+function RadioPage({ radio, player, favorites, hiddenState, onPlay }) {
   const isHistoricalStation = radio.isAvailable === false
   const path = `/${radio.path}`
   const description = getRadioMetaDescription(radio)
@@ -162,7 +162,7 @@ function RadioPage({ radio, player, favorites, hiddenState }) {
   const locationText = describeLocation(radio)
   const genreText = describeGenre(radio)
   const profileText = describeStationProfile(radio)
-  return <main className="direct-main"><Breadcrumb items={breadcrumbItems} /><article className="direct-radio-hero"><RadioIcon radio={radio} size="lg" eager /><div><p className="direct-kicker">{isHistoricalStation ? 'Registro histórico' : 'Ouça ao vivo'}</p><h1>{isHistoricalStation ? radio.name : `${radio.name} ao vivo`}</h1><p>{[radio.frequency, radio.city, radio.state, radio.country].filter(Boolean).join(' · ')}</p></div>{!isHistoricalStation && <button type="button" onClick={() => player.play(radio)}>{player.currentRadio?.id === radio.id && player.isPlaying ? 'Pausar' : 'Ouvir agora'}</button>}</article><StreamAvailabilityNotice radio={radio} /><section className="direct-copy"><div><h2>Informações da estação</h2><p>{description}</p><dl>{radio.frequency && <><dt>Frequência</dt><dd>{radio.frequency}</dd></>}{radio.band && <><dt>Banda</dt><dd>{radio.band}</dd></>}{radio.city && <><dt>Localidade</dt><dd>{[radio.city, radio.state, radio.country].filter(Boolean).join(', ')}</dd></>}{radio.genreLabels.length > 0 && <><dt>Categoria</dt><dd>{radio.genreLabels.join(', ')}</dd></>}</dl></div><aside><h2>Fonte e transparência</h2><p>Os dados são organizados a partir da fonte local do catálogo. A reprodução depende do stream público da emissora ou do distribuidor.</p><p>Última revisão estrutural: <time dateTime="2026-07-19">{CATALOG_REVIEWED_AT}</time>.</p>{radio.websiteUrl && <a href={radio.websiteUrl} target="_blank" rel="noopener noreferrer">Consultar site oficial</a>}{hasCityPage && stateSlug && <a href={`/${stateSlug}/${citySlug}`}>{cityLinkLabel}</a>}{hasStatePage && <a href={`/${stateSlug}`}>{stateLinkLabel}</a>}<a href={getRadioSupportUrl(radio)} target="_blank" rel="noopener noreferrer">Solicitar correção</a></aside></section><section className="direct-article">{profileText && <><h2>Perfil editorial</h2><p>{profileText}</p>{editorialProfile?.listeningNote && <p>{editorialProfile.listeningNote}</p>}{editorialProfile && <aside className="direct-editorial-sources"><h3>Pesquisa e fontes</h3><p>Perfil revisado em <time dateTime={editorialProfile.reviewedOn}>{editorialProfile.reviewedOn.split('-').reverse().join('/')}</time>, a partir de fontes oficiais da emissora ou organização.</p><ul>{editorialProfile.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}</>}<StationListeningDetails radioId={radio.id} /><h2>Frequência da {radio.name}</h2>{frequencyText ? <p>{frequencyText}</p> : <p>Frequência não informada no momento.</p>}<h2>Onde fica a {radio.name}?</h2>{locationText ? <p>{locationText}</p> : <p>Localização não informada no momento.</p>}<h2>Qual o estilo da {radio.name}?</h2>{genreText ? <p>{genreText}</p> : <p>Estilo não classificado no momento.</p>}{!isHistoricalStation && <><h2>Como ouvir a {radio.name} online?</h2><p>{describeHowToListen(radio)} Veja o <a href="/guia/como-ouvir-radio-online">guia completo de como ouvir rádio online</a> para mais detalhes.</p></>}</section>{related.length > 0 && <section><h2>Rádios relacionadas</h2><DirectRadioGrid radios={related} player={player} favorites={favorites} hiddenState={hiddenState} /></section>}</main>
+  return <main className="direct-main"><Breadcrumb items={breadcrumbItems} /><article className="direct-radio-hero"><RadioIcon radio={radio} size="lg" eager /><div><p className="direct-kicker">{isHistoricalStation ? 'Registro histórico' : 'Ouça ao vivo'}</p><h1>{isHistoricalStation ? radio.name : `${radio.name} ao vivo`}</h1><p>{[radio.frequency, radio.city, radio.state, radio.country].filter(Boolean).join(' · ')}</p></div>{!isHistoricalStation && <button type="button" onClick={() => onPlay(radio)}>{player.currentRadio?.id === radio.id && player.isPlaying ? 'Pausar' : 'Ouvir agora'}</button>}</article><p><a href={getRadioSupportUrl(radio)} target="_blank" rel="noopener noreferrer">Sem som ou encontrou um dado incorreto? Relate um problema</a></p><StreamAvailabilityNotice radio={radio} /><section className="direct-copy"><div><h2>Informações da estação</h2><p>{description}</p><dl>{radio.frequency && <><dt>Frequência</dt><dd>{radio.frequency}</dd></>}{radio.band && <><dt>Banda</dt><dd>{radio.band}</dd></>}{radio.city && <><dt>Localidade</dt><dd>{[radio.city, radio.state, radio.country].filter(Boolean).join(', ')}</dd></>}{radio.genreLabels.length > 0 && <><dt>Categoria</dt><dd>{radio.genreLabels.join(', ')}</dd></>}</dl></div><aside><h2>Fonte e transparência</h2><p>Os dados são organizados a partir da fonte local do catálogo. A reprodução depende do stream público da emissora ou do distribuidor.</p><p>Última revisão estrutural: <time dateTime="2026-07-19">{CATALOG_REVIEWED_AT}</time>.</p>{radio.websiteUrl && <a href={radio.websiteUrl} target="_blank" rel="noopener noreferrer">Consultar site oficial</a>}{hasCityPage && stateSlug && <a href={`/${stateSlug}/${citySlug}`}>{cityLinkLabel}</a>}{hasStatePage && <a href={`/${stateSlug}`}>{stateLinkLabel}</a>}<a href={getRadioSupportUrl(radio)} target="_blank" rel="noopener noreferrer">Solicitar correção</a></aside></section><section className="direct-article">{profileText && <><h2>Perfil editorial</h2><p>{profileText}</p>{editorialProfile?.listeningNote && <p>{editorialProfile.listeningNote}</p>}{editorialProfile && <aside className="direct-editorial-sources"><h3>Pesquisa e fontes</h3><p>Perfil revisado em <time dateTime={editorialProfile.reviewedOn}>{editorialProfile.reviewedOn.split('-').reverse().join('/')}</time>, a partir de fontes oficiais da emissora ou organização.</p><ul>{editorialProfile.sources.map((source) => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>)}</ul></aside>}</>}<StationListeningDetails radioId={radio.id} /><h2>Frequência da {radio.name}</h2>{frequencyText ? <p>{frequencyText}</p> : <p>Frequência não informada no momento.</p>}<h2>Onde fica a {radio.name}?</h2>{locationText ? <p>{locationText}</p> : <p>Localização não informada no momento.</p>}<h2>Qual o estilo da {radio.name}?</h2>{genreText ? <p>{genreText}</p> : <p>Estilo não classificado no momento.</p>}{!isHistoricalStation && <><h2>Como ouvir a {radio.name} online?</h2><p>{describeHowToListen(radio)} Veja o <a href="/guia/como-ouvir-radio-online">guia completo de como ouvir rádio online</a> para mais detalhes.</p></>}</section>{related.length > 0 && <section><h2>Rádios relacionadas</h2><DirectRadioGrid radios={related} player={player} favorites={favorites} hiddenState={hiddenState} onPlay={onPlay} /></section>}</main>
 }
 
 const GENRE_ROUTES = {
@@ -598,6 +598,8 @@ function NotFoundPage() {
 export default function DirectPage() {
   const path = window.location.pathname.replace(/\/+$/, '') || '/'
   const player = useAudioPlayer()
+  const { addRecent } = useRecentRadios()
+  const playAndRemember = (radio) => { addRecent(radio.id); player.play(radio) }
   const sleep = useSleepTimer({ onExpire: player.pause })
   const { theme, toggleTheme } = useTheme()
   const { canInstall, installed, install } = usePwaInstall()
@@ -619,7 +621,7 @@ export default function DirectPage() {
   else if (path === '/relaxar') content = <RelaxPage onBeforePlay={player.stop} />
   else if (path === '/curiosidades' || CURIOSITIES.some((article) => curiosityPath(article) === path)) content = <CuriosityPage path={path} />
   else if (path === '/novidades' || NEWS_ARTICLES.some((article) => newsPath(article) === path)) content = <NewsPage path={path} />
-  else if (radioForPath) content = <RadioPage radio={radioForPath} player={player} favorites={favorites} hiddenState={hiddenState} />
+  else if (radioForPath) content = <RadioPage radio={radioForPath} player={player} favorites={favorites} hiddenState={hiddenState} onPlay={playAndRemember} />
   else content = <NotFoundPage />
   return <div className="direct-app"><a className="direct-skip" href="#conteudo">Ir para o conteúdo</a><div className="direct-header-wrap"><Header theme={theme} onToggleTheme={toggleTheme} canInstall={canInstall} installed={installed} onInstall={install} /><DirectNav /><HomeCallout canInstall={canInstall} installed={installed} onInstall={install} /></div><div id="conteudo">{content}</div><Footer /><Player player={player} sleep={sleep} favorites={favorites} /></div>
 }

@@ -38,15 +38,15 @@ export default defineConfig({
   timeout: 40 * 60 * 1000,
   expect: { timeout: 5000 },
   use: {
-    baseURL: 'http://127.0.0.1:5177',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5177',
     browserName: 'chromium',
     headless: true,
     launchOptions: installedChromium ? { executablePath: installedChromium } : {},
     actionTimeout: 15000,
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1 --port 5177 --strictPort',
-    url: 'http://127.0.0.1:5177',
+    command: `npm run dev -- --host 127.0.0.1 --port ${process.env.PLAYWRIGHT_PORT || '5177'} --strictPort`,
+    url: process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:5177',
     reuseExistingServer: false,
     timeout: 60000,
   },

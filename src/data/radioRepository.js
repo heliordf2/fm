@@ -203,6 +203,10 @@ export function getRadioByPath(path) {
   return allRadios.find((radio) => radio.path === path)
 }
 
+export function getRadioById(id) {
+  return allRadios.find((radio) => radio.id === id)
+}
+
 export function searchRadios(query, filters = {}) {
   const term = normalizeText(query)
   return allRadios.filter((radio) => {

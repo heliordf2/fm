@@ -24,6 +24,7 @@ export default function Footer() {
         <button type="button" className="privacy-settings-button" onClick={openPrivacySettings}>Preferências de privacidade</button>
         <a href="/termos">Termos</a>
         <a href="/direitos-autorais">Direitos autorais</a>
+        <a href="/contato?assunto=cadastro-emissora">Cadastrar ou atualizar emissora</a>
         <a href="/contato">Contato</a>
         <a href="mailto:heliordf@hotmail.com">E-mail</a>
       </div>

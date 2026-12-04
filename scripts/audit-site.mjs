@@ -35,6 +35,9 @@ if (!homeHtml.includes('Uma estimativa simples é multiplicar os kbps por 0,45')
 const newsHtml = pages.get('/novidades') || ''
 if (!newsHtml.includes('<details class="news-archive"><summary>Consultar arquivo de ranking')) errors.push('Novidades: arquivo de ranking não está recolhido por padrão')
 if (newsHtml.indexOf('Matérias e contexto') > newsHtml.indexOf('news-archive')) errors.push('Novidades: arquivo de ranking aparece antes das matérias recentes')
+const contactHtml = pages.get('/contato') || ''
+if (!contactHtml.includes('Cadastrar ou atualizar emissora') || !contactHtml.includes('heliordf@hotmail.com')) errors.push('Contato: canal de cadastro de emissoras ou e-mail ausente')
+if (!contactHtml.includes('stream publicado oficialmente')) errors.push('Contato: instruções de cadastro de stream oficial ausentes')
 for (const item of homeFaqItems) {
   if (!homeHtml.includes(item.q) || !homeHtml.includes(item.a)) errors.push(`Home: FAQ ausente do HTML pré-renderizado (${item.q})`)
 }
@@ -56,6 +59,11 @@ for (const radio of getAllRadios()) {
     if (!html.includes(`<meta name="robots" content="${expectedRobots}"`)) errors.push(`${route}: robots incompatível com o estado editorial da ficha`)
     if (html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js')) errors.push(`${route}: publicidade não habilitada para fichas de rádio`)
     if (redirects.has(route)) errors.push(`${route}: ficha própria não deve redirecionar para a página inicial`)
+    if (getEditorialProfile(radio.id)) {
+      if (radio.websiteUrl && !html.includes(radio.websiteUrl)) errors.push(`${route}: link oficial ausente da ficha`)
+      if (!html.includes('Sem som ou encontrou um dado incorreto? Relate um problema')) errors.push(`${route}: link de relato de falha ausente`)
+      if (!html.includes('Rádios relacionadas')) errors.push(`${route}: seção de rádios relacionadas ausente`)
+    }
   }
 }
 const adsTxt = await readFile(path.join(dist, 'ads.txt'), 'utf8')

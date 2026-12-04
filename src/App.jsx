@@ -16,10 +16,11 @@ import SortBar from './components/SortBar'
 import { AD_SLOTS } from './config/adsense'
 import { categories } from './data/radios'
 import { sortRadios } from './utils/sortRadios'
-import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioByPath, searchRadios } from './data/radioRepository'
+import { getAllRadios, getFeaturedRadios, getIndexableCitiesWithState, getIndexableStates, getRadioById, getRadioByPath, searchRadios } from './data/radioRepository'
 import { isCityEditorialReady } from './data/cityEditorial.js'
 import { homeFaqItems } from './data/homeFaq.js'
 import { HOME_EDITORIAL_PARAGRAPHS, HOME_EDITORIAL_TITLE } from './data/homeEditorial.js'
+import { useRecentRadios } from './hooks/useRecentRadios.js'
 import './styles/shared.css'
 import './App.css'
 
@@ -50,6 +51,7 @@ function App() {
   )
 
   const { favorites, isFavorite, toggleFavorite } = useFavorites()
+  const { recentIds, addRecent } = useRecentRadios()
   const { hidden, isHidden, hideRadio, unhideRadio } = useHiddenRadios()
   const { theme, toggleTheme } = useTheme()
   const { canInstall, installed, install } = usePwaInstall()
@@ -120,6 +122,11 @@ function App() {
       play(filteredRadios[currentIndex + 1])
     }
   }, [currentIndex, filteredRadios, play])
+
+  const playAndRemember = useCallback((radio) => {
+    addRecent(radio.id)
+    play(radio)
+  }, [addRecent, play])
 
   const hasPrevious = currentIndex > 0
   const hasNext = currentIndex >= 0 && currentIndex < filteredRadios.length - 1
@@ -240,7 +247,7 @@ function App() {
           isFavorite={isFavorite}
           isHidden={isHidden}
           showHidden={category === 'hidden'}
-          onPlay={play}
+          onPlay={playAndRemember}
           onToggleFavorite={toggleFavorite}
           onHide={hideRadio}
           onUnhide={unhideRadio}
@@ -252,6 +259,11 @@ function App() {
                 : null
           }
         />
+
+        {recentIds.length > 0 && <section className="app__recent-radios" aria-labelledby="recent-radios-title">
+          <h2 id="recent-radios-title">Ouvidas recentemente</h2>
+          <ul>{recentIds.map(getRadioById).filter(Boolean).map((radio) => <li key={radio.id}><a href={`/${radio.path}`}>{radio.name} <span>{[radio.frequency, radio.city].filter(Boolean).join(' · ')}</span></a></li>)}</ul>
+        </section>}
 
         {requestedRadio && <section className="app__requested-radio" aria-live="polite">
           <h2>{requestedRadio.name}</h2>

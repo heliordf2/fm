@@ -1,4 +1,4 @@
-export const homeFaqItems = [
+﻿export const homeFaqItems = [
   {
     q: 'O Rádio FM Online é gratuito?',
     a: 'Sim. O catálogo e o player podem ser usados sem cadastro ou assinatura. A reprodução depende da transmissão pública da emissora ou do distribuidor e do acesso à internet.',
@@ -22,5 +22,9 @@ export const homeFaqItems = [
   {
     q: 'O site hospeda ou retransmite as transmissões?',
     a: 'O Rádio FM Online organiza o catálogo e facilita o acesso a links públicos. O áudio é fornecido pela emissora ou pelo distribuidor do stream; sua disponibilidade pode mudar sem aviso.',
+  },
+  {
+    q: 'Onde ficam minhas rádios ouvidas recentemente?',
+    a: 'O histórico das dez rádios iniciadas mais recentemente fica salvo no armazenamento local do navegador deste aparelho. Ele não exige cadastro e pode ser removido ao limpar os dados do site no navegador.',
   },
 ]
