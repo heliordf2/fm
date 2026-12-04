@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "audit:content": "node scripts/audit-content.mjs",
     "audit:site": "node scripts/audit-site.mjs",
+    "audit:stream-rights": "node scripts/audit-stream-rights.mjs",
     "test": "node --test",
     "test:playwright": "node --env-file-if-exists=.env ./node_modules/@playwright/test/cli.js test",
     "test:streams": "node scripts/run-stream-check.mjs",

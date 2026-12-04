@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { getRadioBySlug } from '../src/data/radioRepository.js'
+import { getAllRadios, getRadioBySlug } from '../src/data/radioRepository.js'
 
 test('unknown radio slug does not resolve', () => {
   assert.equal(getRadioBySlug('radio-que-nao-existe'), undefined)
@@ -63,4 +63,18 @@ test('arquivos que geram textos públicos usam UTF-8 sem sequências de mojibake
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
     assert.doesNotMatch(text, mojibake, `${file} contém texto corrompido`)
   }
+})
+
+test('registro administrativo cobre todos os streams e não presume autorização', async () => {
+  const registry = JSON.parse(await readFile(new URL('../admin/stream-rights.json', import.meta.url), 'utf8'))
+  const byId = new Map(registry.records.map((record) => [record.radioId, record]))
+  const radios = getAllRadios()
+  assert.equal(registry.records.length, radios.length)
+  assert.equal(byId.size, radios.length)
+  for (const radio of radios) assert.equal(byId.get(radio.id)?.catalogStreamUrl, radio.streamUrl)
+  assert.ok(registry.records.every((record) => record.authorizationStatus !== 'authorized'))
+  assert.ok(registry.records.every((record) => record.catalogStreamUrl.startsWith('https://')))
+  assert.equal(byId.get('soma-groove').authorizationStatus, 'restricted_by_published_terms')
+  assert.equal(byId.get('fip-radio').authorizationStatus, 'permission_required')
+  assert.equal(byId.get('france-inter').authorizationStatus, 'permission_required')
 })

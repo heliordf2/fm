@@ -1,5 +1,5 @@
 // Gerado por `npm run check:streams`. Não editar manualmente — rode o script para atualizar.
-export const STREAM_STATUS_CHECKED_AT = '2026-11-20T22:30:24.888Z'
+export const STREAM_STATUS_CHECKED_AT = '2026-12-04T03:01:53.858Z'
 
 export const STREAM_STATUS = {
   "jovem-pan-sp": {
@@ -88,9 +88,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "tropical-fm-sp": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 404,
+    "error": "HTTP 404"
   },
   "89-fm": {
     "ok": true,
@@ -243,9 +243,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "mixfm-poa": {
-    "ok": false,
-    "httpStatus": 404,
-    "error": "HTTP 404"
+    "ok": true,
+    "httpStatus": 200,
+    "error": null
   },
   "salvador-fm": {
     "ok": true,
@@ -323,9 +323,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "antena1-bh": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "fetch failed — UND_ERR_SOCKET"
   },
   "radio-107-bh": {
     "ok": true,
@@ -364,8 +364,8 @@ export const STREAM_STATUS = {
   },
   "sulamerica-paradiso-rj": {
     "ok": false,
-    "httpStatus": 503,
-    "error": "HTTP 503"
+    "httpStatus": 0,
+    "error": "timeout"
   },
   "positividade-fm-rj": {
     "ok": true,
@@ -378,9 +378,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "antena1-campinas": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "fetch failed — UND_ERR_SOCKET"
   },
   "educadora-fm-campinas": {
     "ok": true,
@@ -648,9 +648,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "cbn-amazonia-rio-branco": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "fetch failed — CERT_HAS_EXPIRED"
   },
   "radio-cidade-rio-branco": {
     "ok": true,
@@ -658,9 +658,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "radio-gazeta-fm-maceio": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "timeout"
   },
   "96-fm-arapiraca": {
     "ok": true,
@@ -698,9 +698,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "cbn-amazonia-manaus": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "fetch failed — CERT_HAS_EXPIRED"
   },
   "102-fm-macapa": {
     "ok": true,
@@ -708,9 +708,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "cbn-amazonia-macapa": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 0,
+    "error": "fetch failed — CERT_HAS_EXPIRED"
   },
   "forte-fm-macapa": {
     "ok": true,
@@ -748,9 +748,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "imperial-fm-imperatriz": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 404,
+    "error": "HTTP 404"
   },
   "mega-94-fm-campo-grande": {
     "ok": true,
@@ -843,9 +843,9 @@ export const STREAM_STATUS = {
     "error": null
   },
   "sousa-104-fm-sousa": {
-    "ok": true,
-    "httpStatus": 200,
-    "error": null
+    "ok": false,
+    "httpStatus": 404,
+    "error": "HTTP 404"
   },
   "fm-meio-norte-teresina": {
     "ok": true,
